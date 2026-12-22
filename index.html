@@ -101,13 +101,14 @@ function register() {
   const u = document.getElementById('username').value.trim();
   const p = document.getElementById('password').value;
   const msg = document.getElementById('loginMsg');
-  if (u.length < 3) { msg.textContent = 'Имя минимум 3 символа'; return; }
-  if (p.length < 3) { msg.textContent = 'Пароль минимум 3 символа'; return; }
-  if (accounts[u]) { msg.textContent = 'Аккаунт уже существует'; return; }
+  if (u.length < 3) { msg.style.color = '#cc0000'; msg.textContent = 'Имя минимум 3 символа'; return; }
+  if (p.length < 3) { msg.style.color = '#cc0000'; msg.textContent = 'Пароль минимум 3 символа'; return; }
+  if (accounts[u]) { msg.style.color = '#cc0000'; msg.textContent = 'Аккаунт уже существует'; return; }
   accounts[u] = { pass: p, progress: { unlocked: 1, bests: {}, endlessBest: 0 } };
   saveAccounts(accounts);
   msg.style.color = '#006600';
   msg.textContent = 'Аккаунт создан! Теперь войди.';
+  renderAccountList();
 }
 
 function login() {
@@ -204,7 +205,6 @@ let frame = 0;
 let player, pipes, levelCfg;
 let rafId = null;
 
-// БОСС
 let boss = null;
 let bossShoes = [];
 let bossPhase = 0;
@@ -262,14 +262,7 @@ function restartLevel() {
 }
 
 function initBoss() {
-  boss = {
-    x: W - 120,
-    y: H/2 - 60,
-    w: 160,
-    h: 120,
-    vy: 0,
-    targetY: H/2 - 60
-  };
+  boss = { x: W - 160, y: H/2 - 60, w: 130, h: 100 };
   bossSpawnTimer = 60;
 }
 
@@ -410,7 +403,7 @@ function drawBoss() {
   ctx.fillStyle = 'rgba(0,0,0,0.4)';
   ctx.fillRect(b.x + 8, b.y + b.h - 4, b.w - 16, 8);
 
-  // спинка дивана
+  // спинка
   ctx.fillStyle = '#8B4513';
   ctx.fillRect(b.x, b.y, b.w, b.h * 0.4);
   ctx.fillStyle = '#A0522D';
@@ -437,24 +430,23 @@ function drawBoss() {
   ctx.fillRect(b.x + 10, b.y + b.h, 12, 8);
   ctx.fillRect(b.x + b.w - 22, b.y + b.h, 12, 8);
 
-  // ГЛАЗА (злые)
+  // глаза
   ctx.fillStyle = '#fff';
   ctx.fillRect(b.x + 30, b.y + 20, 20, 14);
   ctx.fillRect(b.x + b.w - 50, b.y + 20, 20, 14);
   ctx.fillStyle = '#000';
   ctx.fillRect(b.x + 36, b.y + 24, 8, 8);
   ctx.fillRect(b.x + b.w - 44, b.y + 24, 8, 8);
-  // брови
   ctx.fillStyle = '#000';
   ctx.fillRect(b.x + 28, b.y + 14, 24, 4);
   ctx.fillRect(b.x + b.w - 52, b.y + 14, 24, 4);
 
-  // РОТ (злая ухмылка)
+  // рот
   ctx.fillStyle = '#000';
-  ctx.fillRect(b.x + 50, b.y + 50, 60, 6);
+  ctx.fillRect(b.x + 45, b.y + 55, 40, 6);
   ctx.fillStyle = '#fff';
-  for (let i = 0; i < 6; i++) {
-    ctx.fillRect(b.x + 54 + i * 10, b.y + 50, 6, 6);
+  for (let i = 0; i < 4; i++) {
+    ctx.fillRect(b.x + 48 + i * 10, b.y + 55, 6, 6);
   }
 
   // HP-бар
@@ -475,7 +467,6 @@ function drawBoss() {
 
 function drawShoes() {
   bossShoes.forEach(s => {
-    // ботинок
     ctx.fillStyle = '#000';
     ctx.fillRect(s.x, s.y, s.w, s.h);
     ctx.fillStyle = '#fff';
@@ -499,29 +490,22 @@ function spawnShoe() {
   });
 }
 
-/* ================= БОСС-ЛОГИКА ================= */
 function updateBoss() {
   if (!boss) return;
-
-  // плавное движение вверх-вниз
   boss.y += Math.sin(frame * 0.03) * 2;
   if (boss.y < 60) boss.y = 60;
   if (boss.y > H - boss.h - 100) boss.y = H - boss.h - 100;
 
-  // спавн ботинок
   bossSpawnTimer--;
   if (bossSpawnTimer <= 0) {
     spawnShoe();
     bossSpawnTimer = Math.max(20, 60 - bossPhase * 8);
   }
 
-  // движение ботинок
   for (let i = bossShoes.length - 1; i >= 0; i--) {
     const s = bossShoes[i];
     s.x += s.vx;
     s.y += s.vy;
-
-    // столкновение с игроком
     if (s.x < player.x + player.r && s.x + s.w > player.x - player.r &&
         s.y < player.y + player.r && s.y + s.h > player.y - player.r) {
       bossShoes.splice(i, 1);
@@ -533,7 +517,6 @@ function updateBoss() {
     }
   }
 
-  // проверка победы над боссом
   if (bossDefeated) return;
   if (score >= 10) {
     bossDefeated = true;
@@ -562,12 +545,10 @@ function loop() {
   player.y += player.vy;
   player.rot = Math.max(-0.5, Math.min(1.2, player.vy * 0.06));
 
-  // БОСС-режим
   if (levelCfg.boss) {
     updateBoss();
     if (!running) return;
   } else {
-    // обычные трубы
     if (frame % Math.floor(levelCfg.spacing / levelCfg.speed) === 0) spawnPipe();
     for (let i = pipes.length - 1; i >= 0; i--) {
       const pipe = pipes[i];
@@ -589,17 +570,14 @@ function loop() {
     }
   }
 
-  // границы
   if (player.y + player.r > H || player.y - player.r < 0) {
     gameOver();
     return;
   }
 
-  // фон
   ctx.fillStyle = levelCfg.bg;
   ctx.fillRect(0, 0, W, H);
 
-  // звёзды
   if (levelCfg.bg === '#000000' || levelCfg.bg === '#2c3e50' || levelCfg.bg === '#1a0033') {
     ctx.fillStyle = 'rgba(255,255,255,0.6)';
     for (let i = 0; i < 30; i++) {
@@ -609,21 +587,14 @@ function loop() {
     }
   }
 
-  // трубы (если не босс)
   if (!levelCfg.boss) drawPipes();
-
-  // босс
-  if (levelCfg.boss) {
-    drawBoss();
-    drawShoes();
-  }
-
-  // Майкл
+  if (levelCfg.boss) { drawBoss(); drawShoes(); }
   drawMichael(player);
 
   rafId = requestAnimationFrame(loop);
 }
 
+/* ================= КОНЕЦ ИГРЫ ================= */
 function gameOver() {
   running = false;
   const prog = accounts[currentUser].progress;
@@ -647,4 +618,5 @@ function gameOver() {
       prog.unlocked++;
     }
     saveAccounts(accounts);
-    document.getElementById('
+    document.getElementById('overTitle').textContent = newRecord ? 'НОВЫЙ РЕКОРД!' : 'ИГРА ОКОНЧЕНА';
+    document.getElementById('overText').
