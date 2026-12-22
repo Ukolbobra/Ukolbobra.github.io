@@ -60,7 +60,7 @@
       <h2 style="font-size:14px;margin-bottom:10px;color:#003366;">Выбери уровень</h2>
       <div id="levelList"></div>
       <h2 style="font-size:14px;margin:12px 0 10px;color:#003366;">Специальный режим</h2>
-      <button onclick="startEndless()" style="width:100%;margin-bottom:6px;">♾️ Бесконечный режим</button>
+      <button onclick="startEndless()" style="width:100%;margin-bottom:6px;">∞ Бесконечный режим</button>
       <button onclick="logout()" style="width:100%;margin-top:10px;">Сменить аккаунт</button>
     </div>
 
@@ -157,6 +157,8 @@ const LEVELS = [
   { name: 'Boss: The Couch', speed: 2.0, gap: 0,   spacing: 0,   gravity: 0.5,  jump: -8.5,  bg: '#1a0033', pipe:'#ff00ff', boss: true }
 ];
 
+const BOSS_MAX_HP = 10;
+
 /* ================= МЕНЮ ================= */
 function enterMenu() {
   document.getElementById('loginScreen').style.display = 'none';
@@ -173,17 +175,20 @@ function renderLevels() {
     const idx = i + 1;
     const unlocked = idx <= prog.unlocked;
     const best = prog.bests[idx] || 0;
-    const bossTag = lv.boss ? '☠️ БОСС ' : '';
+    const bossTag = lv.boss ? '[BOSS] ' : '';
+    const bestLabel = lv.boss
+      ? (best >= BOSS_MAX_HP ? 'ПОБЕЖДЁН' : 'Доджей: ' + best)
+      : 'Рекорд: ' + best;
     return `<div style="margin-bottom:6px;">
       <button ${unlocked ? `onclick="startLevel(${idx})"` : 'disabled'}
         style="width:100%;text-align:left;${unlocked ? '' : 'opacity:0.55;cursor:not-allowed;'}">
         ${unlocked ? '' : '[X] '}${bossTag}${idx}. ${lv.name}
         <span style="float:right;font-size:10px;color:${unlocked?'#003366':'#666'};">
-          ${unlocked ? 'Рекорд: ' + best : 'Закрыт'}
+          ${unlocked ? bestLabel : 'Закрыт'}
         </span>
       </button>
     </div>`;
-  }).join('') + `<div style="margin-top:4px;font-size:10px;color:#666;">♾️ Рекорд бесконечного: ${prog.endlessBest || 0}</div>`;
+  }).join('') + `<div style="margin-top:4px;font-size:10px;color:#666;">Бесконечный: ${prog.endlessBest || 0}</div>`;
 }
 
 function gotoMenu() {
@@ -207,8 +212,7 @@ let rafId = null;
 
 let boss = null;
 let bossShoes = [];
-let bossPhase = 0;
-let bossHp = 5;
+let bossHp = BOSS_MAX_HP;
 let bossDefeated = false;
 let bossSpawnTimer = 0;
 
@@ -242,8 +246,7 @@ function restartLevel() {
   pipes = [];
   boss = null;
   bossShoes = [];
-  bossPhase = 0;
-  bossHp = 5;
+  bossHp = BOSS_MAX_HP;
   bossDefeated = false;
   bossSpawnTimer = 0;
 
@@ -251,10 +254,11 @@ function restartLevel() {
   else initBoss();
 
   document.getElementById('hudScore').textContent = '0';
-  const bestKey = endlessMode ? null : currentLevel;
-  document.getElementById('hudBest').textContent = endlessMode
+  const bestVal = endlessMode
     ? (accounts[currentUser].progress.endlessBest || 0)
-    : (accounts[currentUser].progress.bests[bestKey] || 0);
+    : (accounts[currentUser].progress.bests[currentLevel] || 0);
+  document.getElementById('hudBest').textContent = bestVal;
+
   document.getElementById('pauseOverlay').style.display = 'none';
   running = true;
   if (rafId) cancelAnimationFrame(rafId);
@@ -399,70 +403,62 @@ function drawPipes() {
 function drawBoss() {
   if (!boss) return;
   const b = boss;
-  // тень
   ctx.fillStyle = 'rgba(0,0,0,0.4)';
   ctx.fillRect(b.x + 8, b.y + b.h - 4, b.w - 16, 8);
 
-  // спинка
   ctx.fillStyle = '#8B4513';
   ctx.fillRect(b.x, b.y, b.w, b.h * 0.4);
   ctx.fillStyle = '#A0522D';
   ctx.fillRect(b.x + 6, b.y + 6, b.w - 12, b.h * 0.35);
 
-  // сиденье
   ctx.fillStyle = '#8B4513';
   ctx.fillRect(b.x, b.y + b.h * 0.4, b.w, b.h * 0.5);
   ctx.fillStyle = '#A0522D';
   ctx.fillRect(b.x + 6, b.y + b.h * 0.4 + 6, b.w - 12, b.h * 0.5 - 12);
 
-  // подушки
   ctx.fillStyle = '#654321';
   ctx.fillRect(b.x + 12, b.y + b.h * 0.5, 30, 30);
   ctx.fillRect(b.x + b.w - 42, b.y + b.h * 0.5, 30, 30);
 
-  // подлокотники
   ctx.fillStyle = '#654321';
   ctx.fillRect(b.x - 12, b.y + b.h * 0.3, 20, b.h * 0.7);
   ctx.fillRect(b.x + b.w - 8, b.y + b.h * 0.3, 20, b.h * 0.7);
 
-  // ножки
   ctx.fillStyle = '#000';
   ctx.fillRect(b.x + 10, b.y + b.h, 12, 8);
   ctx.fillRect(b.x + b.w - 22, b.y + b.h, 12, 8);
 
-  // глаза
   ctx.fillStyle = '#fff';
   ctx.fillRect(b.x + 30, b.y + 20, 20, 14);
   ctx.fillRect(b.x + b.w - 50, b.y + 20, 20, 14);
   ctx.fillStyle = '#000';
   ctx.fillRect(b.x + 36, b.y + 24, 8, 8);
   ctx.fillRect(b.x + b.w - 44, b.y + 24, 8, 8);
-  ctx.fillStyle = '#000';
   ctx.fillRect(b.x + 28, b.y + 14, 24, 4);
   ctx.fillRect(b.x + b.w - 52, b.y + 14, 24, 4);
 
-  // рот
   ctx.fillStyle = '#000';
   ctx.fillRect(b.x + 45, b.y + 55, 40, 6);
   ctx.fillStyle = '#fff';
   for (let i = 0; i < 4; i++) {
     ctx.fillRect(b.x + 48 + i * 10, b.y + 55, 6, 6);
   }
+}
 
-  // HP-бар
-  const hpW = 120;
+function drawBossHpBar() {
+  const hpW = 140;
   const hpX = W/2 - hpW/2;
-  const hpY = 30;
+  const hpY = 24;
   ctx.fillStyle = '#000';
   ctx.fillRect(hpX - 2, hpY - 2, hpW + 4, 14);
-  ctx.fillStyle = '#600';
+  ctx.fillStyle = '#400';
   ctx.fillRect(hpX, hpY, hpW, 10);
   ctx.fillStyle = '#f00';
-  ctx.fillRect(hpX, hpY, hpW * (bossHp / 5), 10);
+  ctx.fillRect(hpX, hpY, hpW * (bossHp / BOSS_MAX_HP), 10);
   ctx.fillStyle = '#fff';
   ctx.font = '10px "Minecraft Rus", monospace';
   ctx.textAlign = 'center';
-  ctx.fillText('BOSS HP', W/2, hpY - 6);
+  ctx.fillText('BOSS HP ' + bossHp + '/' + BOSS_MAX_HP, W/2, hpY - 6);
 }
 
 function drawShoes() {
@@ -479,7 +475,7 @@ function drawShoes() {
 function spawnShoe() {
   if (!boss) return;
   const angle = Math.atan2(player.y - (boss.y + boss.h/2), player.x - boss.x);
-  const speed = 4 + bossPhase * 0.5;
+  const speed = 4 + (BOSS_MAX_HP - bossHp) * 0.25;
   bossShoes.push({
     x: boss.x,
     y: boss.y + boss.h/2,
@@ -499,7 +495,7 @@ function updateBoss() {
   bossSpawnTimer--;
   if (bossSpawnTimer <= 0) {
     spawnShoe();
-    bossSpawnTimer = Math.max(20, 60 - bossPhase * 8);
+    bossSpawnTimer = Math.max(22, 65 - (BOSS_MAX_HP - bossHp) * 4);
   }
 
   for (let i = bossShoes.length - 1; i >= 0; i--) {
@@ -514,24 +510,26 @@ function updateBoss() {
     }
     if (s.x < -50 || s.x > W + 50 || s.y < -50 || s.y > H + 50) {
       bossShoes.splice(i, 1);
+      score++;
+      bossHp = Math.max(0, bossHp - 1);
+      document.getElementById('hudScore').textContent = score;
+      if (bossHp <= 0 && !bossDefeated) {
+        bossDefeated = true;
+        winBoss();
+        return;
+      }
     }
-  }
-
-  if (bossDefeated) return;
-  if (score >= 10) {
-    bossDefeated = true;
-    running = false;
-    winBoss();
   }
 }
 
 function winBoss() {
+  running = false;
   const prog = accounts[currentUser].progress;
-  prog.bests[7] = Math.max(prog.bests[7] || 0, 100);
+  if (score > (prog.bests[7] || 0)) prog.bests[7] = score;
   saveAccounts(accounts);
-  document.getElementById('overTitle').textContent = '🏆 БОСС ПОБЕЖДЁН!';
+  document.getElementById('overTitle').textContent = 'БОСС ПОБЕЖДЁН!';
   document.getElementById('overText').innerHTML =
-    `Ты победил Диван!<br>Счёт: <b>${score}</b><br>Король Майкл!`;
+    'Ты победил Диван!<br>Счёт: <b>' + score + '</b><br>Король Майкл!';
   document.getElementById('pauseOverlay').style.display = 'flex';
   document.getElementById('hudBest').textContent = prog.bests[7];
 }
@@ -549,6 +547,10 @@ function loop() {
     updateBoss();
     if (!running) return;
   } else {
+    if (endlessMode) {
+      levelCfg.speed = 2.2 + Math.min(3.5, score * 0.12);
+      levelCfg.gap = Math.max(115, 175 - score * 2.5);
+    }
     if (frame % Math.floor(levelCfg.spacing / levelCfg.speed) === 0) spawnPipe();
     for (let i = pipes.length - 1; i >= 0; i--) {
       const pipe = pipes[i];
@@ -588,7 +590,11 @@ function loop() {
   }
 
   if (!levelCfg.boss) drawPipes();
-  if (levelCfg.boss) { drawBoss(); drawShoes(); }
+  if (levelCfg.boss) {
+    drawBoss();
+    drawShoes();
+    drawBossHpBar();
+  }
   drawMichael(player);
 
   rafId = requestAnimationFrame(loop);
@@ -606,7 +612,8 @@ function gameOver() {
     saveAccounts(accounts);
     document.getElementById('overTitle').textContent = 'ИГРА ОКОНЧЕНА';
     document.getElementById('overText').innerHTML =
-      `Бесконечный режим<br>Счёт: <b>${score}</b><br>Лучший: <b>${prog.endlessBest}</b>`;
+      'Бесконечный режим<br>Счёт: <b>' + score + '</b><br>Лучший: <b>' + prog.endlessBest + '</b>';
+    document.getElementById('hudBest').textContent = prog.endlessBest;
   } else {
     const prevBest = prog.bests[currentLevel] || 0;
     let newRecord = false;
@@ -619,4 +626,17 @@ function gameOver() {
     }
     saveAccounts(accounts);
     document.getElementById('overTitle').textContent = newRecord ? 'НОВЫЙ РЕКОРД!' : 'ИГРА ОКОНЧЕНА';
-    document.getElementById('overText').
+    document.getElementById('overText').innerHTML =
+      'Счёт: <b>' + score + '</b><br>Рекорд: <b>' + prog.bests[currentLevel] + '</b>' +
+      (score >= 5 && currentLevel < LEVELS.length && prog.unlocked > currentLevel
+        ? '<br><span style="color:#006600;">Следующий уровень разблокирован!</span>' : '');
+    document.getElementById('hudBest').textContent = prog.bests[currentLevel];
+  }
+  document.getElementById('pauseOverlay').style.display = 'flex';
+}
+
+/* ================= СТАРТ ================= */
+renderAccountList();
+</script>
+</body>
+</html>
