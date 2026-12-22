@@ -3,9 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Michael Jackson Flappy — Retro</title>
-
-<!-- Шрифт Minecraft Rus -->
+<title>Michael Jackson Flappy — Retro + Boss</title>
 <style>
 @font-face {
   font-family: 'Minecraft Rus';
@@ -16,7 +14,6 @@
 </head>
 <body>
 
-<!-- ИНЪЕКЦИЯ РЕТРО-СТИЛЯ -->
 <script>
 (() => {
   const css = [
@@ -41,11 +38,10 @@
 })();
 </script>
 
-<!-- ============ ИГРА ============ -->
 <div id="app" style="display:flex;justify-content:center;align-items:flex-start;min-height:100vh;padding:20px;">
   <div style="width:480px;max-width:100vw;">
 
-    <!-- LOGIN / ACCOUNTS -->
+    <!-- LOGIN -->
     <div class="screen" id="loginScreen" style="display:block;padding:20px;border:2px solid #003366;background:#fff;">
       <h1 style="font-size:22px;text-align:center;margin-bottom:14px;color:#003366;">MICHAEL FLAPPY</h1>
       <h2 style="font-size:14px;margin-bottom:10px;color:#003366;">Вход в аккаунт</h2>
@@ -63,6 +59,8 @@
       <h1 style="font-size:18px;text-align:center;margin-bottom:14px;color:#003366;">Привет, <span id="helloName"></span>!</h1>
       <h2 style="font-size:14px;margin-bottom:10px;color:#003366;">Выбери уровень</h2>
       <div id="levelList"></div>
+      <h2 style="font-size:14px;margin:12px 0 10px;color:#003366;">Специальный режим</h2>
+      <button onclick="startEndless()" style="width:100%;margin-bottom:6px;">♾️ Бесконечный режим</button>
       <button onclick="logout()" style="width:100%;margin-top:10px;">Сменить аккаунт</button>
     </div>
 
@@ -88,16 +86,13 @@
 </div>
 
 <script>
-/* ================= ХРАНИЛИЩЕ АККАУНТОВ ================= */
+/* ================= ХРАНИЛИЩЕ ================= */
 const STORE_KEY = 'mj_flappy_accounts_v1';
-
 function loadAccounts() {
   try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; }
   catch { return {}; }
 }
-function saveAccounts(a) {
-  localStorage.setItem(STORE_KEY, JSON.stringify(a));
-}
+function saveAccounts(a) { localStorage.setItem(STORE_KEY, JSON.stringify(a)); }
 
 let currentUser = null;
 let accounts = loadAccounts();
@@ -109,7 +104,7 @@ function register() {
   if (u.length < 3) { msg.textContent = 'Имя минимум 3 символа'; return; }
   if (p.length < 3) { msg.textContent = 'Пароль минимум 3 символа'; return; }
   if (accounts[u]) { msg.textContent = 'Аккаунт уже существует'; return; }
-  accounts[u] = { pass: p, progress: { unlocked: 1, bests: {} } };
+  accounts[u] = { pass: p, progress: { unlocked: 1, bests: {}, endlessBest: 0 } };
   saveAccounts(accounts);
   msg.style.color = '#006600';
   msg.textContent = 'Аккаунт создан! Теперь войди.';
@@ -122,6 +117,7 @@ function login() {
   if (!accounts[u]) { msg.style.color = '#cc0000'; msg.textContent = 'Аккаунт не найден'; return; }
   if (accounts[u].pass !== p) { msg.style.color = '#cc0000'; msg.textContent = 'Неверный пароль'; return; }
   currentUser = u;
+  if (!accounts[u].progress.endlessBest) accounts[u].progress.endlessBest = 0;
   msg.textContent = '';
   enterMenu();
 }
@@ -151,12 +147,13 @@ function fillUser(n) {
 
 /* ================= УРОВНИ ================= */
 const LEVELS = [
-  { name: 'Billie Jean',     speed: 2.2, gap: 170, spacing: 250, gravity: 0.5,  jump: -8.5,  bg: '#87CEEB', pipe:'#2ecc71' },
-  { name: 'Thriller',        speed: 2.8, gap: 150, spacing: 230, gravity: 0.55, jump: -8.5,  bg: '#2c3e50', pipe:'#e74c3c' },
-  { name: 'Beat It',         speed: 3.4, gap: 135, spacing: 210, gravity: 0.6,  jump: -9,    bg: '#8e44ad', pipe:'#f39c12' },
-  { name: 'Smooth Criminal', speed: 4.0, gap: 120, spacing: 190, gravity: 0.65, jump: -9.5,  bg: '#16a085', pipe:'#ecf0f1' },
-  { name: 'Moonwalk',        speed: 4.8, gap: 105, spacing: 170, gravity: 0.7,  jump: -10,   bg: '#000000', pipe:'#ffd700' },
-  { name: 'Dangerous',       speed: 5.6, gap: 95,  spacing: 155, gravity: 0.75, jump: -10.5, bg: '#c0392b', pipe:'#ffffff' }
+  { name: 'Billie Jean',     speed: 2.2, gap: 170, spacing: 250, gravity: 0.5,  jump: -8.5,  bg: '#87CEEB', pipe:'#2ecc71', boss: false },
+  { name: 'Thriller',        speed: 2.8, gap: 150, spacing: 230, gravity: 0.55, jump: -8.5,  bg: '#2c3e50', pipe:'#e74c3c', boss: false },
+  { name: 'Beat It',         speed: 3.4, gap: 135, spacing: 210, gravity: 0.6,  jump: -9,    bg: '#8e44ad', pipe:'#f39c12', boss: false },
+  { name: 'Smooth Criminal', speed: 4.0, gap: 120, spacing: 190, gravity: 0.65, jump: -9.5,  bg: '#16a085', pipe:'#ecf0f1', boss: false },
+  { name: 'Moonwalk',        speed: 4.8, gap: 105, spacing: 170, gravity: 0.7,  jump: -10,   bg: '#000000', pipe:'#ffd700', boss: false },
+  { name: 'Dangerous',       speed: 5.6, gap: 95,  spacing: 155, gravity: 0.75, jump: -10.5, bg: '#c0392b', pipe:'#ffffff', boss: false },
+  { name: 'Boss: The Couch', speed: 2.0, gap: 0,   spacing: 0,   gravity: 0.5,  jump: -8.5,  bg: '#1a0033', pipe:'#ff00ff', boss: true }
 ];
 
 /* ================= МЕНЮ ================= */
@@ -175,16 +172,17 @@ function renderLevels() {
     const idx = i + 1;
     const unlocked = idx <= prog.unlocked;
     const best = prog.bests[idx] || 0;
+    const bossTag = lv.boss ? '☠️ БОСС ' : '';
     return `<div style="margin-bottom:6px;">
       <button ${unlocked ? `onclick="startLevel(${idx})"` : 'disabled'}
         style="width:100%;text-align:left;${unlocked ? '' : 'opacity:0.55;cursor:not-allowed;'}">
-        ${unlocked ? '' : '[X] '}${idx}. ${lv.name}
+        ${unlocked ? '' : '[X] '}${bossTag}${idx}. ${lv.name}
         <span style="float:right;font-size:10px;color:${unlocked?'#003366':'#666'};">
           ${unlocked ? 'Рекорд: ' + best : 'Закрыт'}
         </span>
       </button>
     </div>`;
-  }).join('');
+  }).join('') + `<div style="margin-top:4px;font-size:10px;color:#666;">♾️ Рекорд бесконечного: ${prog.endlessBest || 0}</div>`;
 }
 
 function gotoMenu() {
@@ -200,12 +198,22 @@ const W = canvas.width, H = canvas.height;
 
 let running = false;
 let currentLevel = 1;
+let endlessMode = false;
 let score = 0;
 let frame = 0;
 let player, pipes, levelCfg;
 let rafId = null;
 
+// БОСС
+let boss = null;
+let bossShoes = [];
+let bossPhase = 0;
+let bossHp = 5;
+let bossDefeated = false;
+let bossSpawnTimer = 0;
+
 function startLevel(n) {
+  endlessMode = false;
   currentLevel = n;
   document.getElementById('menuScreen').style.display = 'none';
   document.getElementById('gameScreen').style.display = 'block';
@@ -214,19 +222,55 @@ function startLevel(n) {
   restartLevel();
 }
 
+function startEndless() {
+  endlessMode = true;
+  currentLevel = 0;
+  document.getElementById('menuScreen').style.display = 'none';
+  document.getElementById('gameScreen').style.display = 'block';
+  document.getElementById('hudLevel').textContent = '∞ Бесконечный';
+  document.getElementById('pauseOverlay').style.display = 'none';
+  restartLevel();
+}
+
 function restartLevel() {
-  levelCfg = LEVELS[currentLevel - 1];
+  levelCfg = endlessMode
+    ? { name: 'Endless', speed: 2.2, gap: 175, spacing: 240, gravity: 0.5, jump: -8.5, bg: '#87CEEB', pipe: '#2ecc71', boss: false }
+    : LEVELS[currentLevel - 1];
   score = 0;
   frame = 0;
   player = { x: 100, y: H/2, vy: 0, r: 18, rot: 0 };
   pipes = [];
-  spawnPipe();
+  boss = null;
+  bossShoes = [];
+  bossPhase = 0;
+  bossHp = 5;
+  bossDefeated = false;
+  bossSpawnTimer = 0;
+
+  if (!levelCfg.boss) spawnPipe();
+  else initBoss();
+
   document.getElementById('hudScore').textContent = '0';
-  document.getElementById('hudBest').textContent = accounts[currentUser].progress.bests[currentLevel] || 0;
+  const bestKey = endlessMode ? null : currentLevel;
+  document.getElementById('hudBest').textContent = endlessMode
+    ? (accounts[currentUser].progress.endlessBest || 0)
+    : (accounts[currentUser].progress.bests[bestKey] || 0);
   document.getElementById('pauseOverlay').style.display = 'none';
   running = true;
   if (rafId) cancelAnimationFrame(rafId);
   loop();
+}
+
+function initBoss() {
+  boss = {
+    x: W - 120,
+    y: H/2 - 60,
+    w: 160,
+    h: 120,
+    vy: 0,
+    targetY: H/2 - 60
+  };
+  bossSpawnTimer = 60;
 }
 
 function spawnPipe() {
@@ -251,91 +295,60 @@ document.addEventListener('keydown', e => {
   }
 });
 
-/* ================= РЕТРО-МАЙКЛ (блочный) ================= */
+/* ================= РЕТРО-МАЙКЛ ================= */
 function drawMichael(p) {
   ctx.save();
   ctx.translate(p.x, p.y);
   ctx.rotate(p.rot);
-
-  const U = 3; // размер одного «пикселя»
+  const U = 3;
   const block = (x, y, w, h, color) => {
     ctx.fillStyle = color;
     ctx.fillRect(x * U, y * U, w * U, h * U);
   };
-
-  // тень
   ctx.fillStyle = 'rgba(0,0,0,0.35)';
   ctx.fillRect(-18, 26, 36, 6);
-
-  // федора
-  block(-5, -14, 10, 4, '#000000');   // тулья
-  block(-8, -10, 16, 2, '#000000');   // поля
-  block(-4, -13, 3, 1, '#333333');    // блик
-
-  // голова
+  block(-5, -14, 10, 4, '#000000');
+  block(-8, -10, 16, 2, '#000000');
+  block(-4, -13, 3, 1, '#333333');
   block(-5, -8, 10, 8, '#8d5524');
-  block(-5, -8, 10, 1, '#6b3f1a');    // тень под шляпой
-
-  // очки
+  block(-5, -8, 10, 1, '#6b3f1a');
   block(-4, -5, 3, 2, '#000000');
   block(1, -5, 3, 2, '#000000');
   block(-1, -5, 2, 1, '#000000');
   block(-3, -5, 1, 1, '#ffffff');
   block(2, -5, 1, 1, '#ffffff');
-
-  // улыбка
   block(-2, -1, 4, 1, '#ffffff');
-
-  // шея
   block(-2, 0, 4, 1, '#6b3f1a');
-
-  // пиджак
   block(-6, 1, 12, 10, '#111111');
-  block(-3, 1, 2, 4, '#222222');      // лацкан
-  block(1, 1, 2, 4, '#222222');       // лацкан
-
-  // рубашка
+  block(-3, 1, 2, 4, '#222222');
+  block(1, 1, 2, 4, '#222222');
   block(-2, 1, 4, 8, '#ffffff');
-  block(-1, 3, 1, 1, '#000000');      // пуговица
-  block(-1, 6, 1, 1, '#000000');      // пуговица
-
-  // левая рука (поднята)
+  block(-1, 3, 1, 1, '#000000');
+  block(-1, 6, 1, 1, '#000000');
   block(-9, 2, 3, 3, '#111111');
   block(-9, -1, 3, 3, '#111111');
-  // белая перчатка
   block(-9, -3, 3, 2, '#ffffff');
-  block(-9, -4, 1, 1, '#ffffff');     // палец
-  block(-7, -4, 1, 1, '#ffffff');     // палец
-
-  // правая рука (опущена)
+  block(-9, -4, 1, 1, '#ffffff');
+  block(-7, -4, 1, 1, '#ffffff');
   block(6, 2, 3, 5, '#111111');
-  block(6, 7, 3, 2, '#ffffff');       // вторая перчатка
-
-  // ноги
+  block(6, 7, 3, 2, '#ffffff');
   block(-5, 11, 4, 6, '#111111');
   block(1, 11, 4, 6, '#111111');
-
-  // белые носки
   block(-5, 17, 4, 2, '#ffffff');
   block(1, 17, 4, 2, '#ffffff');
-
-  // чёрные ботинки
   block(-6, 19, 5, 2, '#000000');
   block(1, 19, 5, 2, '#000000');
-
   ctx.restore();
 }
 
-/* ================= РЕТРО-ТРУБЫ (3D-бордеры) ================= */
+/* ================= РЕТРО-ТРУБЫ ================= */
 function drawPipes() {
   const pipeColor = levelCfg.pipe;
   const borderLight = '#ffffff';
   const borderDark  = '#000000';
   const borderMid   = '#808080';
   const B = 4;
-
   pipes.forEach(p => {
-    // ---------- ВЕРХНЯЯ ТРУБА ----------
     ctx.fillStyle = pipeColor;
     ctx.fillRect(p.x, 0, p.w, p.top);
     ctx.fillStyle = borderLight;
@@ -346,7 +359,6 @@ function drawPipes() {
     ctx.fillStyle = borderMid;
     ctx.fillRect(p.x + B, B, B, p.top - B);
 
-    // шапка верхней трубы
     const capW = p.w + 12;
     const capX = p.x - 6;
     const capH = 14;
@@ -363,7 +375,6 @@ function drawPipes() {
     ctx.fillRect(capX + 4, capY + 5, 3, 3);
     ctx.fillRect(capX + capW - 7, capY + 5, 3, 3);
 
-    // ---------- НИЖНЯЯ ТРУБА ----------
     const bottomY = p.top + p.gap;
     const bottomH = H - bottomY;
     ctx.fillStyle = pipeColor;
@@ -376,7 +387,6 @@ function drawPipes() {
     ctx.fillStyle = borderMid;
     ctx.fillRect(p.x + B, bottomY, B, bottomH - B);
 
-    // шапка нижней трубы
     const cap2Y = bottomY;
     ctx.fillStyle = pipeColor;
     ctx.fillRect(capX, cap2Y, capW, capH);
@@ -392,6 +402,157 @@ function drawPipes() {
   });
 }
 
+/* ================= БОСС-ДИВАН ================= */
+function drawBoss() {
+  if (!boss) return;
+  const b = boss;
+  // тень
+  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  ctx.fillRect(b.x + 8, b.y + b.h - 4, b.w - 16, 8);
+
+  // спинка дивана
+  ctx.fillStyle = '#8B4513';
+  ctx.fillRect(b.x, b.y, b.w, b.h * 0.4);
+  ctx.fillStyle = '#A0522D';
+  ctx.fillRect(b.x + 6, b.y + 6, b.w - 12, b.h * 0.35);
+
+  // сиденье
+  ctx.fillStyle = '#8B4513';
+  ctx.fillRect(b.x, b.y + b.h * 0.4, b.w, b.h * 0.5);
+  ctx.fillStyle = '#A0522D';
+  ctx.fillRect(b.x + 6, b.y + b.h * 0.4 + 6, b.w - 12, b.h * 0.5 - 12);
+
+  // подушки
+  ctx.fillStyle = '#654321';
+  ctx.fillRect(b.x + 12, b.y + b.h * 0.5, 30, 30);
+  ctx.fillRect(b.x + b.w - 42, b.y + b.h * 0.5, 30, 30);
+
+  // подлокотники
+  ctx.fillStyle = '#654321';
+  ctx.fillRect(b.x - 12, b.y + b.h * 0.3, 20, b.h * 0.7);
+  ctx.fillRect(b.x + b.w - 8, b.y + b.h * 0.3, 20, b.h * 0.7);
+
+  // ножки
+  ctx.fillStyle = '#000';
+  ctx.fillRect(b.x + 10, b.y + b.h, 12, 8);
+  ctx.fillRect(b.x + b.w - 22, b.y + b.h, 12, 8);
+
+  // ГЛАЗА (злые)
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(b.x + 30, b.y + 20, 20, 14);
+  ctx.fillRect(b.x + b.w - 50, b.y + 20, 20, 14);
+  ctx.fillStyle = '#000';
+  ctx.fillRect(b.x + 36, b.y + 24, 8, 8);
+  ctx.fillRect(b.x + b.w - 44, b.y + 24, 8, 8);
+  // брови
+  ctx.fillStyle = '#000';
+  ctx.fillRect(b.x + 28, b.y + 14, 24, 4);
+  ctx.fillRect(b.x + b.w - 52, b.y + 14, 24, 4);
+
+  // РОТ (злая ухмылка)
+  ctx.fillStyle = '#000';
+  ctx.fillRect(b.x + 50, b.y + 50, 60, 6);
+  ctx.fillStyle = '#fff';
+  for (let i = 0; i < 6; i++) {
+    ctx.fillRect(b.x + 54 + i * 10, b.y + 50, 6, 6);
+  }
+
+  // HP-бар
+  const hpW = 120;
+  const hpX = W/2 - hpW/2;
+  const hpY = 30;
+  ctx.fillStyle = '#000';
+  ctx.fillRect(hpX - 2, hpY - 2, hpW + 4, 14);
+  ctx.fillStyle = '#600';
+  ctx.fillRect(hpX, hpY, hpW, 10);
+  ctx.fillStyle = '#f00';
+  ctx.fillRect(hpX, hpY, hpW * (bossHp / 5), 10);
+  ctx.fillStyle = '#fff';
+  ctx.font = '10px "Minecraft Rus", monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('BOSS HP', W/2, hpY - 6);
+}
+
+function drawShoes() {
+  bossShoes.forEach(s => {
+    // ботинок
+    ctx.fillStyle = '#000';
+    ctx.fillRect(s.x, s.y, s.w, s.h);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(s.x, s.y, s.w, 4);
+    ctx.fillStyle = '#888';
+    ctx.fillRect(s.x + 4, s.y + 6, s.w - 8, 2);
+  });
+}
+
+function spawnShoe() {
+  if (!boss) return;
+  const angle = Math.atan2(player.y - (boss.y + boss.h/2), player.x - boss.x);
+  const speed = 4 + bossPhase * 0.5;
+  bossShoes.push({
+    x: boss.x,
+    y: boss.y + boss.h/2,
+    vx: Math.cos(angle) * speed,
+    vy: Math.sin(angle) * speed,
+    w: 28,
+    h: 18
+  });
+}
+
+/* ================= БОСС-ЛОГИКА ================= */
+function updateBoss() {
+  if (!boss) return;
+
+  // плавное движение вверх-вниз
+  boss.y += Math.sin(frame * 0.03) * 2;
+  if (boss.y < 60) boss.y = 60;
+  if (boss.y > H - boss.h - 100) boss.y = H - boss.h - 100;
+
+  // спавн ботинок
+  bossSpawnTimer--;
+  if (bossSpawnTimer <= 0) {
+    spawnShoe();
+    bossSpawnTimer = Math.max(20, 60 - bossPhase * 8);
+  }
+
+  // движение ботинок
+  for (let i = bossShoes.length - 1; i >= 0; i--) {
+    const s = bossShoes[i];
+    s.x += s.vx;
+    s.y += s.vy;
+
+    // столкновение с игроком
+    if (s.x < player.x + player.r && s.x + s.w > player.x - player.r &&
+        s.y < player.y + player.r && s.y + s.h > player.y - player.r) {
+      bossShoes.splice(i, 1);
+      gameOver();
+      return;
+    }
+    if (s.x < -50 || s.x > W + 50 || s.y < -50 || s.y > H + 50) {
+      bossShoes.splice(i, 1);
+    }
+  }
+
+  // проверка победы над боссом
+  if (bossDefeated) return;
+  if (score >= 10) {
+    bossDefeated = true;
+    running = false;
+    winBoss();
+  }
+}
+
+function winBoss() {
+  const prog = accounts[currentUser].progress;
+  prog.bests[7] = Math.max(prog.bests[7] || 0, 100);
+  saveAccounts(accounts);
+  document.getElementById('overTitle').textContent = '🏆 БОСС ПОБЕЖДЁН!';
+  document.getElementById('overText').innerHTML =
+    `Ты победил Диван!<br>Счёт: <b>${score}</b><br>Король Майкл!`;
+  document.getElementById('pauseOverlay').style.display = 'flex';
+  document.getElementById('hudBest').textContent = prog.bests[7];
+}
+
 /* ================= ИГРОВОЙ ЦИКЛ ================= */
 function loop() {
   if (!running) return;
@@ -401,26 +562,34 @@ function loop() {
   player.y += player.vy;
   player.rot = Math.max(-0.5, Math.min(1.2, player.vy * 0.06));
 
-  if (frame % Math.floor(levelCfg.spacing / levelCfg.speed) === 0) spawnPipe();
-  for (let i = pipes.length - 1; i >= 0; i--) {
-    const pipe = pipes[i];
-    pipe.x -= levelCfg.speed;
-    const px = player.x, py = player.y, r = player.r;
-    const inX = px + r > pipe.x && px - r < pipe.x + pipe.w;
-    if (inX) {
-      if (py - r < pipe.top || py + r > pipe.top + pipe.gap) {
-        gameOver();
-        return;
+  // БОСС-режим
+  if (levelCfg.boss) {
+    updateBoss();
+    if (!running) return;
+  } else {
+    // обычные трубы
+    if (frame % Math.floor(levelCfg.spacing / levelCfg.speed) === 0) spawnPipe();
+    for (let i = pipes.length - 1; i >= 0; i--) {
+      const pipe = pipes[i];
+      pipe.x -= levelCfg.speed;
+      const px = player.x, py = player.y, r = player.r;
+      const inX = px + r > pipe.x && px - r < pipe.x + pipe.w;
+      if (inX) {
+        if (py - r < pipe.top || py + r > pipe.top + pipe.gap) {
+          gameOver();
+          return;
+        }
       }
+      if (!pipe.passed && pipe.x + pipe.w < player.x - r) {
+        pipe.passed = true;
+        score++;
+        document.getElementById('hudScore').textContent = score;
+      }
+      if (pipe.x + pipe.w < -20) pipes.splice(i, 1);
     }
-    if (!pipe.passed && pipe.x + pipe.w < player.x - r) {
-      pipe.passed = true;
-      score++;
-      document.getElementById('hudScore').textContent = score;
-    }
-    if (pipe.x + pipe.w < -20) pipes.splice(i, 1);
   }
 
+  // границы
   if (player.y + player.r > H || player.y - player.r < 0) {
     gameOver();
     return;
@@ -430,8 +599,8 @@ function loop() {
   ctx.fillStyle = levelCfg.bg;
   ctx.fillRect(0, 0, W, H);
 
-  // звёзды для тёмных уровней
-  if (levelCfg.bg === '#000000' || levelCfg.bg === '#2c3e50') {
+  // звёзды
+  if (levelCfg.bg === '#000000' || levelCfg.bg === '#2c3e50' || levelCfg.bg === '#1a0033') {
     ctx.fillStyle = 'rgba(255,255,255,0.6)';
     for (let i = 0; i < 30; i++) {
       const sx = (i * 137 + frame * 0.3) % W;
@@ -440,10 +609,16 @@ function loop() {
     }
   }
 
-  // трубы (ретро)
-  drawPipes();
+  // трубы (если не босс)
+  if (!levelCfg.boss) drawPipes();
 
-  // Майкл (ретро)
+  // босс
+  if (levelCfg.boss) {
+    drawBoss();
+    drawShoes();
+  }
+
+  // Майкл
   drawMichael(player);
 
   rafId = requestAnimationFrame(loop);
@@ -452,28 +627,24 @@ function loop() {
 function gameOver() {
   running = false;
   const prog = accounts[currentUser].progress;
-  const prevBest = prog.bests[currentLevel] || 0;
-  let newRecord = false;
-  if (score > prevBest) {
-    prog.bests[currentLevel] = score;
-    newRecord = true;
-  }
-  if (score >= 5 && currentLevel === prog.unlocked && prog.unlocked < LEVELS.length) {
-    prog.unlocked++;
-  }
-  saveAccounts(accounts);
 
-  document.getElementById('overTitle').textContent = newRecord ? 'НОВЫЙ РЕКОРД!' : 'ИГРА ОКОНЧЕНА';
-  document.getElementById('overText').innerHTML =
-    `Счёт: <b>${score}</b><br>Рекорд: <b>${prog.bests[currentLevel]}</b>` +
-    (score >= 5 && currentLevel < LEVELS.length && prog.unlocked > currentLevel
-      ? '<br><span style="color:#006600;">Следующий уровень разблокирован!</span>' : '');
-  document.getElementById('pauseOverlay').style.display = 'flex';
-  document.getElementById('hudBest').textContent = prog.bests[currentLevel];
-}
-
-/* ================= СТАРТ ================= */
-renderAccountList();
-</script>
-</body>
-</html>
+  if (endlessMode) {
+    if (score > (prog.endlessBest || 0)) {
+      prog.endlessBest = score;
+    }
+    saveAccounts(accounts);
+    document.getElementById('overTitle').textContent = 'ИГРА ОКОНЧЕНА';
+    document.getElementById('overText').innerHTML =
+      `Бесконечный режим<br>Счёт: <b>${score}</b><br>Лучший: <b>${prog.endlessBest}</b>`;
+  } else {
+    const prevBest = prog.bests[currentLevel] || 0;
+    let newRecord = false;
+    if (score > prevBest) {
+      prog.bests[currentLevel] = score;
+      newRecord = true;
+    }
+    if (score >= 5 && currentLevel === prog.unlocked && prog.unlocked < LEVELS.length) {
+      prog.unlocked++;
+    }
+    saveAccounts(accounts);
+    document.getElementById('
