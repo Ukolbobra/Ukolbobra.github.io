@@ -16,7 +16,7 @@
 </head>
 <body>
 
-<!-- ИНЪЕКЦИЯ РЕТРО-СТИЛЯ (твой сниппет, чуть адаптирован под игру) -->
+<!-- ИНЪЕКЦИЯ РЕТРО-СТИЛЯ -->
 <script>
 (() => {
   const css = [
@@ -41,7 +41,7 @@
 })();
 </script>
 
-<!-- ============ ИГРА (старая версия, силуэт Майкла) ============ -->
+<!-- ============ ИГРА ============ -->
 <div id="app" style="display:flex;justify-content:center;align-items:flex-start;min-height:100vh;padding:20px;">
   <div style="width:480px;max-width:100vw;">
 
@@ -251,76 +251,148 @@ document.addEventListener('keydown', e => {
   }
 });
 
-/* отрисовка Майкла (силуэт — как в старой версии) */
+/* ================= РЕТРО-МАЙКЛ (блочный) ================= */
 function drawMichael(p) {
   ctx.save();
   ctx.translate(p.x, p.y);
   ctx.rotate(p.rot);
 
-  // тень
-  ctx.fillStyle = 'rgba(0,0,0,0.3)';
-  ctx.beginPath();
-  ctx.ellipse(0, 4, 20, 18, 0, 0, Math.PI*2);
-  ctx.fill();
+  const U = 3; // размер одного «пикселя»
+  const block = (x, y, w, h, color) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(x * U, y * U, w * U, h * U);
+  };
 
-  // шляпа
-  ctx.fillStyle = '#000';
-  ctx.beginPath();
-  ctx.ellipse(0, -22, 22, 6, 0, 0, Math.PI*2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.ellipse(0, -28, 14, 12, 0, 0, Math.PI*2);
-  ctx.fill();
+  // тень
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.fillRect(-18, 26, 36, 6);
+
+  // федора
+  block(-5, -14, 10, 4, '#000000');   // тулья
+  block(-8, -10, 16, 2, '#000000');   // поля
+  block(-4, -13, 3, 1, '#333333');    // блик
 
   // голова
-  ctx.fillStyle = '#8d5524';
-  ctx.beginPath();
-  ctx.arc(0, -6, 16, 0, Math.PI*2);
-  ctx.fill();
+  block(-5, -8, 10, 8, '#8d5524');
+  block(-5, -8, 10, 1, '#6b3f1a');    // тень под шляпой
 
   // очки
-  ctx.fillStyle = '#111';
-  ctx.fillRect(-12, -10, 10, 5);
-  ctx.fillRect(2, -10, 10, 5);
-  ctx.fillStyle = '#fff';
-  ctx.fillRect(-11, -9, 3, 2);
-  ctx.fillRect(3, -9, 3, 2);
+  block(-4, -5, 3, 2, '#000000');
+  block(1, -5, 3, 2, '#000000');
+  block(-1, -5, 2, 1, '#000000');
+  block(-3, -5, 1, 1, '#ffffff');
+  block(2, -5, 1, 1, '#ffffff');
 
   // улыбка
-  ctx.strokeStyle = '#fff';
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.arc(0, 0, 6, 0.1*Math.PI, 0.9*Math.PI);
-  ctx.stroke();
+  block(-2, -1, 4, 1, '#ffffff');
+
+  // шея
+  block(-2, 0, 4, 1, '#6b3f1a');
 
   // пиджак
-  ctx.fillStyle = '#111';
-  ctx.beginPath();
-  ctx.moveTo(-14, 8);
-  ctx.lineTo(14, 8);
-  ctx.lineTo(10, 28);
-  ctx.lineTo(-10, 28);
-  ctx.closePath();
-  ctx.fill();
+  block(-6, 1, 12, 10, '#111111');
+  block(-3, 1, 2, 4, '#222222');      // лацкан
+  block(1, 1, 2, 4, '#222222');       // лацкан
 
   // рубашка
-  ctx.fillStyle = '#fff';
-  ctx.beginPath();
-  ctx.moveTo(-4, 8);
-  ctx.lineTo(4, 8);
-  ctx.lineTo(2, 26);
-  ctx.lineTo(-2, 26);
-  ctx.closePath();
-  ctx.fill();
+  block(-2, 1, 4, 8, '#ffffff');
+  block(-1, 3, 1, 1, '#000000');      // пуговица
+  block(-1, 6, 1, 1, '#000000');      // пуговица
 
-  // ботинки
-  ctx.fillStyle = '#fff';
-  ctx.fillRect(-10, 28, 8, 6);
-  ctx.fillRect(2, 28, 8, 6);
+  // левая рука (поднята)
+  block(-9, 2, 3, 3, '#111111');
+  block(-9, -1, 3, 3, '#111111');
+  // белая перчатка
+  block(-9, -3, 3, 2, '#ffffff');
+  block(-9, -4, 1, 1, '#ffffff');     // палец
+  block(-7, -4, 1, 1, '#ffffff');     // палец
+
+  // правая рука (опущена)
+  block(6, 2, 3, 5, '#111111');
+  block(6, 7, 3, 2, '#ffffff');       // вторая перчатка
+
+  // ноги
+  block(-5, 11, 4, 6, '#111111');
+  block(1, 11, 4, 6, '#111111');
+
+  // белые носки
+  block(-5, 17, 4, 2, '#ffffff');
+  block(1, 17, 4, 2, '#ffffff');
+
+  // чёрные ботинки
+  block(-6, 19, 5, 2, '#000000');
+  block(1, 19, 5, 2, '#000000');
 
   ctx.restore();
 }
 
+/* ================= РЕТРО-ТРУБЫ (3D-бордеры) ================= */
+function drawPipes() {
+  const pipeColor = levelCfg.pipe;
+  const borderLight = '#ffffff';
+  const borderDark  = '#000000';
+  const borderMid   = '#808080';
+  const B = 4;
+
+  pipes.forEach(p => {
+    // ---------- ВЕРХНЯЯ ТРУБА ----------
+    ctx.fillStyle = pipeColor;
+    ctx.fillRect(p.x, 0, p.w, p.top);
+    ctx.fillStyle = borderLight;
+    ctx.fillRect(p.x, 0, B, p.top);
+    ctx.fillRect(p.x, 0, p.w, B);
+    ctx.fillStyle = borderDark;
+    ctx.fillRect(p.x + p.w - B, 0, B, p.top);
+    ctx.fillStyle = borderMid;
+    ctx.fillRect(p.x + B, B, B, p.top - B);
+
+    // шапка верхней трубы
+    const capW = p.w + 12;
+    const capX = p.x - 6;
+    const capH = 14;
+    const capY = p.top - capH;
+    ctx.fillStyle = pipeColor;
+    ctx.fillRect(capX, capY, capW, capH);
+    ctx.fillStyle = borderLight;
+    ctx.fillRect(capX, capY, capW, B);
+    ctx.fillRect(capX, capY, B, capH);
+    ctx.fillStyle = borderDark;
+    ctx.fillRect(capX, capY + capH - B, capW, B);
+    ctx.fillRect(capX + capW - B, capY, B, capH);
+    ctx.fillStyle = borderMid;
+    ctx.fillRect(capX + 4, capY + 5, 3, 3);
+    ctx.fillRect(capX + capW - 7, capY + 5, 3, 3);
+
+    // ---------- НИЖНЯЯ ТРУБА ----------
+    const bottomY = p.top + p.gap;
+    const bottomH = H - bottomY;
+    ctx.fillStyle = pipeColor;
+    ctx.fillRect(p.x, bottomY, p.w, bottomH);
+    ctx.fillStyle = borderLight;
+    ctx.fillRect(p.x, bottomY, B, bottomH);
+    ctx.fillStyle = borderDark;
+    ctx.fillRect(p.x + p.w - B, bottomY, B, bottomH);
+    ctx.fillRect(p.x, bottomY + bottomH - B, p.w, B);
+    ctx.fillStyle = borderMid;
+    ctx.fillRect(p.x + B, bottomY, B, bottomH - B);
+
+    // шапка нижней трубы
+    const cap2Y = bottomY;
+    ctx.fillStyle = pipeColor;
+    ctx.fillRect(capX, cap2Y, capW, capH);
+    ctx.fillStyle = borderLight;
+    ctx.fillRect(capX, cap2Y, capW, B);
+    ctx.fillRect(capX, cap2Y, B, capH);
+    ctx.fillStyle = borderDark;
+    ctx.fillRect(capX, cap2Y + capH - B, capW, B);
+    ctx.fillRect(capX + capW - B, cap2Y, B, capH);
+    ctx.fillStyle = borderMid;
+    ctx.fillRect(capX + 4, cap2Y + 5, 3, 3);
+    ctx.fillRect(capX + capW - 7, cap2Y + 5, 3, 3);
+  });
+}
+
+/* ================= ИГРОВОЙ ЦИКЛ ================= */
 function loop() {
   if (!running) return;
   frame++;
@@ -368,20 +440,12 @@ function loop() {
     }
   }
 
-  // трубы
-  pipes.forEach(p => {
-    ctx.fillStyle = levelCfg.pipe;
-    ctx.fillRect(p.x, 0, p.w, p.top);
-    ctx.fillRect(p.x, p.top + p.gap, p.w, H - (p.top + p.gap));
-    ctx.fillStyle = 'rgba(255,255,255,0.25)';
-    ctx.fillRect(p.x + 6, 0, 8, p.top);
-    ctx.fillRect(p.x + 6, p.top + p.gap, 8, H - (p.top + p.gap));
-    ctx.fillStyle = 'rgba(0,0,0,0.25)';
-    ctx.fillRect(p.x - 4, p.top - 10, p.w + 8, 10);
-    ctx.fillRect(p.x - 4, p.top + p.gap, p.w + 8, 10);
-  });
+  // трубы (ретро)
+  drawPipes();
 
+  // Майкл (ретро)
   drawMichael(player);
+
   rafId = requestAnimationFrame(loop);
 }
 
@@ -413,10 +477,3 @@ renderAccountList();
 </script>
 </body>
 </html>
-Что сделано
-Элемент	Было (старая)	Стало (ретро)
-Шрифт	Arial Black	Minecraft Rus через @font-face
-Фон страницы	Тёмный #111	Белый #ffffff
-Кнопки	Градиент золота, скруглённые	Windows 98 (#d4d0c8, 3D-бордеры)
-Поля ввода	Тёмные, золотые рамки	Белые, синяя рамка #003366
-За
