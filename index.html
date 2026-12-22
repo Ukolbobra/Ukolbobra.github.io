@@ -15,8 +15,8 @@
 <body>
 
 <script>
-(() => {
-  const css = [
+(function() {
+  var css = [
     "@font-face{font-family:'Minecraft Rus';src:url('https://mcmikemine.github.io/minecraft.ttf') format('truetype');font-display:swap}",
     "*,*::before,*::after{font-family:'Minecraft Rus','Courier New',monospace!important;-webkit-font-smoothing:none!important;font-smooth:never!important;text-rendering:optimizeSpeed!important}",
     "html,body{background:#ffffff!important;color:#000000!important;font-size:12px!important;line-height:1.45!important}",
@@ -32,7 +32,7 @@
     "::selection{background:#003366!important;color:#ffffff!important}",
     "*{border-radius:0!important;box-shadow:none!important;text-shadow:none!important}"
   ];
-  const s = document.createElement('style');
+  var s = document.createElement('style');
   s.textContent = css.join('');
   document.head.appendChild(s);
 })();
@@ -50,7 +50,7 @@
       <div class="msg" id="loginMsg" style="color:#cc0000;font-size:11px;margin-bottom:8px;min-height:16px;"></div>
       <button onclick="login()" style="width:100%;margin-bottom:6px;">Войти</button>
       <button onclick="register()" style="width:100%;margin-bottom:10px;">Регистрация</button>
-      <div class="acc-list" id="accList"></div>
+      <div class="acc-list" id="accList" style="max-height:200px;overflow-y:auto;"></div>
       <small style="display:block;margin-top:10px;font-size:10px;color:#666;">Аккаунты хранятся локально в браузере</small>
     </div>
 
@@ -73,7 +73,7 @@
       </div>
       <div class="screen-inner" style="position:relative;">
         <canvas id="game" width="440" height="560" style="display:block;margin:0 auto;background:#87CEEB;border:2px solid #003366;"></canvas>
-        <div class="pause-overlay" id="pauseOverlay" style="position:absolute;inset:0;background:rgba(255,255,255,0.92);display:none;justify-content:center;align-items:center;flex-direction:column;">
+        <div class="pause-overlay" id="pauseOverlay" style="position:absolute;inset:0;background:rgba(255,255,255,0.92);display:none;justify-content:center;align-items:center;flex-direction:column;z-index:10;">
           <h2 id="overTitle" style="font-size:16px;color:#003366;margin-bottom:10px;">ИГРА ОКОНЧЕНА</h2>
           <p id="overText" style="margin-bottom:14px;color:#333;font-size:12px;text-align:center;"></p>
           <button onclick="restartLevel()" style="margin-bottom:6px;min-width:160px;">Играть снова</button>
@@ -86,67 +86,116 @@
 </div>
 
 <script>
-/* ================= ХРАНИЛИЩЕ ================= */
-const STORE_KEY = 'mj_flappy_accounts_v1';
+/* ================= КОНСТАНТЫ ================= */
+var STORE_KEY = 'mj_flappy_accounts_v1';
+var ADMINS = { 'Ukolbobra': '676767', 'mcmikemine': '525252' };
+var BOSS_MAX_HP = 10;
+
+var LEVELS = [
+  { name: 'Billie Jean',     speed: 2.2, gap: 170, spacing: 250, gravity: 0.5,  jump: -8.5,  bg: '#87CEEB', pipe:'#2ecc71', boss: false },
+  { name: 'Thriller',        speed: 2.8, gap: 150, spacing: 230, gravity: 0.55, jump: -8.5,  bg: '#2c3e50', pipe:'#e74c3c', boss: false },
+  { name: 'Beat It',         speed: 3.4, gap: 135, spacing: 210, gravity: 0.6,  jump: -9,    bg: '#8e44ad', pipe:'#f39c12', boss: false },
+  { name: 'Smooth Criminal', speed: 4.0, gap: 120, spacing: 190, gravity: 0.65, jump: -9.5,  bg: '#16a085', pipe:'#ecf0f1', boss: false },
+  { name: 'Moonwalk',        speed: 4.8, gap: 105, spacing: 170, gravity: 0.7,  jump: -10,   bg: '#000000', pipe:'#ffd700', boss: false },
+  { name: 'Dangerous',       speed: 5.6, gap: 95,  spacing: 155, gravity: 0.75, jump: -10.5, bg: '#c0392b', pipe:'#ffffff', boss: false },
+  { name: 'Boss: The Couch', speed: 2.0, gap: 0,   spacing: 0,   gravity: 0.5,  jump: -8.5,  bg: '#1a0033', pipe:'#ff00ff', boss: true }
+];
+
+/* ================= АККАУНТЫ ================= */
 function loadAccounts() {
-  try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; }
-  catch { return {}; }
+  try {
+    var raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return {};
+    var data = JSON.parse(raw);
+    if (!data || typeof data !== 'object') return {};
+    var keys = Object.keys(data);
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (!data[k] || typeof data[k] !== 'object') { delete data[k]; continue; }
+      if (!data[k].progress || typeof data[k].progress !== 'object') data[k].progress = {};
+      if (!data[k].progress.bests || typeof data[k].progress.bests !== 'object') data[k].progress.bests = {};
+      if (typeof data[k].progress.unlocked !== 'number') data[k].progress.unlocked = 1;
+      if (typeof data[k].progress.endlessBest !== 'number') data[k].progress.endlessBest = 0;
+      if (typeof data[k].isAdmin !== 'boolean') data[k].isAdmin = false;
+    }
+    return data;
+  } catch (e) {
+    return {};
+  }
 }
-function saveAccounts(a) { localStorage.setItem(STORE_KEY, JSON.stringify(a)); }
 
-/* ================= АДМИН ================= */
-const ADMIN_USER = 'Ukolbobra';
-const ADMIN_PASS = '676767';
+function saveAccounts(a) {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(a)); }
+  catch (e) { console.error('saveAccounts', e); }
+}
 
-let currentUser = null;
-let accounts = loadAccounts();
+function isAdminCreds(u, p) {
+  return Object.prototype.hasOwnProperty.call(ADMINS, u) && ADMINS[u] === p;
+}
+
+var currentUser = null;
+var accounts = loadAccounts();
 
 function register() {
-  const u = document.getElementById('username').value.trim();
-  const p = document.getElementById('password').value;
-  const msg = document.getElementById('loginMsg');
-  if (u.length < 3) { msg.style.color = '#cc0000'; msg.textContent = 'Имя минимум 3 символа'; return; }
-  if (p.length < 3) { msg.style.color = '#cc0000'; msg.textContent = 'Пароль минимум 3 символа'; return; }
-  if (accounts[u]) { msg.style.color = '#cc0000'; msg.textContent = 'Аккаунт уже существует'; return; }
+  try {
+    var u = document.getElementById('username').value.trim();
+    var p = document.getElementById('password').value;
+    var msg = document.getElementById('loginMsg');
+    if (u.length < 3) { msg.style.color = '#cc0000'; msg.textContent = 'Имя мин. 3 символа'; return; }
+    if (p.length < 3) { msg.style.color = '#cc0000'; msg.textContent = 'Пароль мин. 3 символа'; return; }
+    if (accounts[u]) { msg.style.color = '#cc0000'; msg.textContent = 'Аккаунт уже существует'; return; }
 
-  const isAdminReg = (u === ADMIN_USER && p === ADMIN_PASS);
-  accounts[u] = {
-    pass: p,
-    isAdmin: isAdminReg,
-    progress: {
-      unlocked: isAdminReg ? LEVELS.length : 1,
-      bests: {},
-      endlessBest: 0
-    }
-  };
-  saveAccounts(accounts);
-  msg.style.color = '#006600';
-  msg.textContent = isAdminReg
-    ? 'Аккаунт админа создан! Все уровни открыты.'
-    : 'Аккаунт создан! Теперь войди.';
-  renderAccountList();
+    var adm = isAdminCreds(u, p);
+    accounts[u] = {
+      pass: p,
+      isAdmin: adm,
+      progress: { unlocked: adm ? LEVELS.length : 1, bests: {}, endlessBest: 0 }
+    };
+    saveAccounts(accounts);
+    msg.style.color = '#006600';
+    msg.textContent = adm ? 'Админ создан! Теперь войди.' : 'Аккаунт создан! Теперь войди.';
+    renderAccountList();
+  } catch (e) {
+    console.error('register', e);
+  }
 }
 
 function login() {
-  const u = document.getElementById('username').value.trim();
-  const p = document.getElementById('password').value;
-  const msg = document.getElementById('loginMsg');
-  if (!accounts[u]) { msg.style.color = '#cc0000'; msg.textContent = 'Аккаунт не найден'; return; }
-  if (accounts[u].pass !== p) { msg.style.color = '#cc0000'; msg.textContent = 'Неверный пароль'; return; }
-  currentUser = u;
+  try {
+    var u = document.getElementById('username').value.trim();
+    var p = document.getElementById('password').value;
+    var msg = document.getElementById('loginMsg');
 
-  // Авто-выдача админки при верных кредах (работает даже для старых аккаунтов)
-  if (u === ADMIN_USER && p === ADMIN_PASS) {
-    if (!accounts[u].isAdmin) accounts[u].isAdmin = true;
-    if (accounts[u].progress.unlocked < LEVELS.length) {
-      accounts[u].progress.unlocked = LEVELS.length;
+    // Админ-оверрайд: если креды совпали — всегда пускаем и всегда даём админку
+    if (isAdminCreds(u, p)) {
+      if (!accounts[u]) {
+        accounts[u] = {
+          pass: p,
+          isAdmin: true,
+          progress: { unlocked: LEVELS.length, bests: {}, endlessBest: 0 }
+        };
+      } else {
+        accounts[u].pass = p;
+        accounts[u].isAdmin = true;
+        if (!accounts[u].progress) accounts[u].progress = {};
+        accounts[u].progress.unlocked = LEVELS.length;
+      }
+      saveAccounts(accounts);
+      currentUser = u;
+      msg.textContent = '';
+      enterMenu();
+      return;
     }
-    saveAccounts(accounts);
-  }
 
-  if (!accounts[u].progress.endlessBest) accounts[u].progress.endlessBest = 0;
-  msg.textContent = '';
-  enterMenu();
+    if (!accounts[u]) { msg.style.color = '#cc0000'; msg.textContent = 'Аккаунт не найден'; return; }
+    if (accounts[u].pass !== p) { msg.style.color = '#cc0000'; msg.textContent = 'Неверный пароль'; return; }
+
+    currentUser = u;
+    msg.textContent = '';
+    enterMenu();
+  } catch (e) {
+    console.error('login', e);
+  }
 }
 
 function logout() {
@@ -159,96 +208,108 @@ function logout() {
 }
 
 function renderAccountList() {
-  const list = document.getElementById('accList');
-  const names = Object.keys(accounts);
-  if (!names.length) { list.innerHTML = ''; return; }
-  list.innerHTML = '<small style="margin-bottom:6px;display:block;font-size:10px;color:#666;">Существующие аккаунты (клик — подставить имя)</small>' +
-    names.map(n => {
-      const isAdm = n === ADMIN_USER && accounts[n].isAdmin;
-      const badge = isAdm ? ' <span style="color:#cc0000;font-size:10px;">[АДМИН]</span>' : '';
-      return `<div onclick="fillUser('${n.replace(/'/g,"\\'")}')"
-        style="display:flex;justify-content:space-between;align-items:center;background:#d4d0c8;padding:6px 8px;margin-bottom:4px;cursor:pointer;border-top:2px solid #fff;border-left:2px solid #fff;border-right:2px solid #808080;border-bottom:2px solid #808080;">
-        <b>${n}${badge}</b><span style="font-size:10px;color:#555;">нажми</span></div>`;
-    }).join('');
+  try {
+    var list = document.getElementById('accList');
+    if (!list) return;
+    var names = Object.keys(accounts);
+    if (!names.length) { list.innerHTML = ''; return; }
+    var html = '<small style="margin-bottom:6px;display:block;font-size:10px;color:#666;">Существующие аккаунты (клик — подставить имя)</small>';
+    for (var i = 0; i < names.length; i++) {
+      var n = names[i];
+      var isAdm = accounts[n].isAdmin;
+      var badge = isAdm ? ' <span style="color:#cc0000;font-size:10px;">[АДМИН]</span>' : '';
+      var safeN = n.replace(/'/g, "\\'");
+      html += '<div onclick="fillUser(\'' + safeN + '\')" ' +
+        'style="display:flex;justify-content:space-between;align-items:center;background:#d4d0c8;padding:6px 8px;margin-bottom:4px;cursor:pointer;border-top:2px solid #fff;border-left:2px solid #fff;border-right:2px solid #808080;border-bottom:2px solid #808080;">' +
+        '<b>' + n + badge + '</b>' +
+        '<span style="font-size:10px;color:#555;">нажми</span></div>';
+    }
+    list.innerHTML = html;
+  } catch (e) {
+    console.error('renderAccountList', e);
+  }
 }
+
 function fillUser(n) {
   document.getElementById('username').value = n;
   document.getElementById('password').focus();
 }
-
-/* ================= УРОВНИ ================= */
-const LEVELS = [
-  { name: 'Billie Jean',     speed: 2.2, gap: 170, spacing: 250, gravity: 0.5,  jump: -8.5,  bg: '#87CEEB', pipe:'#2ecc71', boss: false },
-  { name: 'Thriller',        speed: 2.8, gap: 150, spacing: 230, gravity: 0.55, jump: -8.5,  bg: '#2c3e50', pipe:'#e74c3c', boss: false },
-  { name: 'Beat It',         speed: 3.4, gap: 135, spacing: 210, gravity: 0.6,  jump: -9,    bg: '#8e44ad', pipe:'#f39c12', boss: false },
-  { name: 'Smooth Criminal', speed: 4.0, gap: 120, spacing: 190, gravity: 0.65, jump: -9.5,  bg: '#16a085', pipe:'#ecf0f1', boss: false },
-  { name: 'Moonwalk',        speed: 4.8, gap: 105, spacing: 170, gravity: 0.7,  jump: -10,   bg: '#000000', pipe:'#ffd700', boss: false },
-  { name: 'Dangerous',       speed: 5.6, gap: 95,  spacing: 155, gravity: 0.75, jump: -10.5, bg: '#c0392b', pipe:'#ffffff', boss: false },
-  { name: 'Boss: The Couch', speed: 2.0, gap: 0,   spacing: 0,   gravity: 0.5,  jump: -8.5,  bg: '#1a0033', pipe:'#ff00ff', boss: true }
-];
-
-const BOSS_MAX_HP = 10;
 
 /* ================= МЕНЮ ================= */
 function enterMenu() {
   document.getElementById('loginScreen').style.display = 'none';
   document.getElementById('gameScreen').style.display = 'none';
   document.getElementById('menuScreen').style.display = 'block';
-  const adminTag = accounts[currentUser].isAdmin ? ' [АДМИН]' : '';
+  var acc = accounts[currentUser];
+  var adminTag = (acc && acc.isAdmin) ? ' [АДМИН]' : '';
   document.getElementById('helloName').textContent = currentUser + adminTag;
   renderLevels();
+  renderAccountList();
 }
 
 function renderLevels() {
-  const list = document.getElementById('levelList');
-  const prog = accounts[currentUser].progress;
-  list.innerHTML = LEVELS.map((lv, i) => {
-    const idx = i + 1;
-    const unlocked = idx <= prog.unlocked;
-    const best = prog.bests[idx] || 0;
-    const bossTag = lv.boss ? '[BOSS] ' : '';
-    const bestLabel = lv.boss
-      ? (best >= BOSS_MAX_HP ? 'ПОБЕЖДЁН' : 'Доджей: ' + best)
-      : 'Рекорд: ' + best;
-    return `<div style="margin-bottom:6px;">
-      <button ${unlocked ? `onclick="startLevel(${idx})"` : 'disabled'}
-        style="width:100%;text-align:left;${unlocked ? '' : 'opacity:0.55;cursor:not-allowed;'}">
-        ${unlocked ? '' : '[X] '}${bossTag}${idx}. ${lv.name}
-        <span style="float:right;font-size:10px;color:${unlocked?'#003366':'#666'};">
-          ${unlocked ? bestLabel : 'Закрыт'}
-        </span>
-      </button>
-    </div>`;
-  }).join('') + `<div style="margin-top:4px;font-size:10px;color:#666;">Бесконечный: ${prog.endlessBest || 0}</div>`;
+  try {
+    var list = document.getElementById('levelList');
+    var acc = accounts[currentUser];
+    var prog = acc.progress;
+    var html = '';
+    for (var i = 0; i < LEVELS.length; i++) {
+      var lv = LEVELS[i];
+      var idx = i + 1;
+      var unlocked = idx <= prog.unlocked;
+      var best = prog.bests[idx] || 0;
+      var bossTag = lv.boss ? '[BOSS] ' : '';
+      var bestLabel = lv.boss
+        ? (best >= BOSS_MAX_HP ? 'ПОБЕЖДЁН' : 'Доджей: ' + best)
+        : 'Рекорд: ' + best;
+      var onclickAttr = unlocked ? (' onclick="startLevel(' + idx + ')"') : ' disabled';
+      var styleBtn = 'width:100%;text-align:left;' + (unlocked ? '' : 'opacity:0.55;cursor:not-allowed;');
+      var closedMark = unlocked ? '' : '[X] ';
+      var rightText = unlocked ? bestLabel : 'Закрыт';
+      var rightColor = unlocked ? '#003366' : '#666';
+      html += '<div style="margin-bottom:6px;">' +
+        '<button' + onclickAttr + ' style="' + styleBtn + '">' +
+        closedMark + bossTag + idx + '. ' + lv.name +
+        ' <span style="float:right;font-size:10px;color:' + rightColor + ';">' + rightText + '</span>' +
+        '</button></div>';
+    }
+    html += '<div style="margin-top:4px;font-size:10px;color:#666;">Бесконечный: ' + (prog.endlessBest || 0) + '</div>';
+    list.innerHTML = html;
+  } catch (e) {
+    console.error('renderLevels', e);
+  }
 }
 
 function gotoMenu() {
   running = false;
+  if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
   document.getElementById('pauseOverlay').style.display = 'none';
   enterMenu();
 }
 
 /* ================= ИГРА ================= */
-const canvas = document.getElementById('game');
-const ctx = canvas.getContext('2d');
-const W = canvas.width, H = canvas.height;
+var canvas = document.getElementById('game');
+var ctx = canvas.getContext('2d');
+var W = canvas.width, H = canvas.height;
 
-let running = false;
-let currentLevel = 1;
-let endlessMode = false;
-let score = 0;
-let frame = 0;
-let player, pipes, levelCfg;
-let rafId = null;
+var running = false;
+var currentLevel = 1;
+var endlessMode = false;
+var score = 0;
+var frame = 0;
+var player = null;
+var pipes = [];
+var levelCfg = null;
+var rafId = null;
 
-let boss = null;
-let bossShoes = [];
-let bossHp = BOSS_MAX_HP;
-let bossDefeated = false;
-let bossSpawnTimer = 0;
+var boss = null;
+var bossShoes = [];
+var bossHp = BOSS_MAX_HP;
+var bossDefeated = false;
+var bossSpawnTimer = 0;
 
-// ← ИСПРАВЛЕНИЕ БАГА: таймер спавна труб вместо frame-модуля
-let spawnTimer = 0;
+var spawnTimer = 0;
+var lastPipeTop = null;
 
 function startLevel(n) {
   endlessMode = false;
@@ -271,9 +332,14 @@ function startEndless() {
 }
 
 function restartLevel() {
-  levelCfg = endlessMode
-    ? { name: 'Endless', speed: 2.2, gap: 175, spacing: 280, gravity: 0.5, jump: -8.5, bg: '#87CEEB', pipe: '#2ecc71', boss: false }
-    : LEVELS[currentLevel - 1];
+  running = false;
+  if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+
+  if (endlessMode) {
+    levelCfg = { name: 'Endless', speed: 2.2, gap: 175, spacing: 280, gravity: 0.5, jump: -8.5, bg: '#87CEEB', pipe: '#2ecc71', boss: false };
+  } else {
+    levelCfg = LEVELS[currentLevel - 1];
+  }
   score = 0;
   frame = 0;
   player = { x: 100, y: H/2, vy: 0, r: 18, rot: 0 };
@@ -284,37 +350,41 @@ function restartLevel() {
   bossDefeated = false;
   bossSpawnTimer = 0;
   spawnTimer = 0;
+  lastPipeTop = null;
 
   if (!levelCfg.boss) {
     spawnPipe();
     spawnTimer = levelCfg.spacing;
   } else {
-    initBoss();
+    boss = { x: W - 160, y: H/2 - 60, w: 130, h: 100 };
+    bossSpawnTimer = 60;
   }
 
   document.getElementById('hudScore').textContent = '0';
-  const bestVal = endlessMode
-    ? (accounts[currentUser].progress.endlessBest || 0)
-    : (accounts[currentUser].progress.bests[currentLevel] || 0);
+  var acc = accounts[currentUser];
+  var bestVal = endlessMode ? (acc.progress.endlessBest || 0) : (acc.progress.bests[currentLevel] || 0);
   document.getElementById('hudBest').textContent = bestVal;
 
   document.getElementById('pauseOverlay').style.display = 'none';
   running = true;
-  if (rafId) cancelAnimationFrame(rafId);
   loop();
 }
 
-function initBoss() {
-  boss = { x: W - 160, y: H/2 - 60, w: 130, h: 100 };
-  bossSpawnTimer = 60;
-}
-
 function spawnPipe() {
-  const gap = levelCfg.gap;
-  const minTop = 60;
-  const maxTop = H - gap - 60;
-  const top = minTop + Math.random() * (maxTop - minTop);
-  pipes.push({ x: W, top, gap, w: 60, passed: false });
+  var gap = levelCfg.gap;
+  var minTop = 60;
+  var maxTop = H - gap - 60;
+  var top;
+  if (lastPipeTop === null) {
+    top = minTop + Math.random() * (maxTop - minTop);
+  } else {
+    var maxDelta = Math.max(80, gap * 0.9);
+    var lo = Math.max(minTop, lastPipeTop - maxDelta);
+    var hi = Math.min(maxTop, lastPipeTop + maxDelta);
+    top = lo + Math.random() * (hi - lo);
+  }
+  lastPipeTop = top;
+  pipes.push({ x: W, top: top, gap: gap, w: 60, passed: false });
 }
 
 function flap() {
@@ -323,8 +393,8 @@ function flap() {
 }
 
 canvas.addEventListener('mousedown', flap);
-canvas.addEventListener('touchstart', e => { e.preventDefault(); flap(); }, {passive:false});
-document.addEventListener('keydown', e => {
+canvas.addEventListener('touchstart', function(e) { e.preventDefault(); flap(); }, { passive: false });
+document.addEventListener('keydown', function(e) {
   if (e.code === 'Space' || e.code === 'ArrowUp') {
     e.preventDefault();
     if (document.getElementById('gameScreen').style.display === 'block') flap();
@@ -336,11 +406,11 @@ function drawMichael(p) {
   ctx.save();
   ctx.translate(p.x, p.y);
   ctx.rotate(p.rot);
-  const U = 3;
-  const block = (x, y, w, h, color) => {
+  var U = 3;
+  function block(x, y, w, h, color) {
     ctx.fillStyle = color;
     ctx.fillRect(x * U, y * U, w * U, h * U);
-  };
+  }
   ctx.fillStyle = 'rgba(0,0,0,0.35)';
   ctx.fillRect(-18, 26, 36, 6);
   block(-5, -14, 10, 4, '#000000');
@@ -377,96 +447,91 @@ function drawMichael(p) {
   ctx.restore();
 }
 
-/* ================= РЕТРО-ТРУБЫ ================= */
+/* ================= ТРУБЫ ================= */
 function drawPipes() {
-  const pipeColor = levelCfg.pipe;
-  const borderLight = '#ffffff';
-  const borderDark  = '#000000';
-  const borderMid   = '#808080';
-  const B = 4;
-  pipes.forEach(p => {
+  var pipeColor = levelCfg.pipe;
+  var bl = '#ffffff';
+  var bd = '#000000';
+  var bm = '#808080';
+  var B = 4;
+  for (var i = 0; i < pipes.length; i++) {
+    var p = pipes[i];
+    // верхняя
     ctx.fillStyle = pipeColor;
     ctx.fillRect(p.x, 0, p.w, p.top);
-    ctx.fillStyle = borderLight;
+    ctx.fillStyle = bl;
     ctx.fillRect(p.x, 0, B, p.top);
     ctx.fillRect(p.x, 0, p.w, B);
-    ctx.fillStyle = borderDark;
+    ctx.fillStyle = bd;
     ctx.fillRect(p.x + p.w - B, 0, B, p.top);
-    ctx.fillStyle = borderMid;
+    ctx.fillStyle = bm;
     ctx.fillRect(p.x + B, B, B, p.top - B);
 
-    const capW = p.w + 12;
-    const capX = p.x - 6;
-    const capH = 14;
-    const capY = p.top - capH;
+    var capW = p.w + 12;
+    var capX = p.x - 6;
+    var capH = 14;
+    var capY = p.top - capH;
     ctx.fillStyle = pipeColor;
     ctx.fillRect(capX, capY, capW, capH);
-    ctx.fillStyle = borderLight;
+    ctx.fillStyle = bl;
     ctx.fillRect(capX, capY, capW, B);
     ctx.fillRect(capX, capY, B, capH);
-    ctx.fillStyle = borderDark;
+    ctx.fillStyle = bd;
     ctx.fillRect(capX, capY + capH - B, capW, B);
     ctx.fillRect(capX + capW - B, capY, B, capH);
-    ctx.fillStyle = borderMid;
+    ctx.fillStyle = bm;
     ctx.fillRect(capX + 4, capY + 5, 3, 3);
     ctx.fillRect(capX + capW - 7, capY + 5, 3, 3);
 
-    const bottomY = p.top + p.gap;
-    const bottomH = H - bottomY;
+    // нижняя
+    var bottomY = p.top + p.gap;
+    var bottomH = H - bottomY;
     ctx.fillStyle = pipeColor;
     ctx.fillRect(p.x, bottomY, p.w, bottomH);
-    ctx.fillStyle = borderLight;
+    ctx.fillStyle = bl;
     ctx.fillRect(p.x, bottomY, B, bottomH);
-    ctx.fillStyle = borderDark;
+    ctx.fillStyle = bd;
     ctx.fillRect(p.x + p.w - B, bottomY, B, bottomH);
     ctx.fillRect(p.x, bottomY + bottomH - B, p.w, B);
-    ctx.fillStyle = borderMid;
+    ctx.fillStyle = bm;
     ctx.fillRect(p.x + B, bottomY, B, bottomH - B);
 
-    const cap2Y = bottomY;
     ctx.fillStyle = pipeColor;
-    ctx.fillRect(capX, cap2Y, capW, capH);
-    ctx.fillStyle = borderLight;
-    ctx.fillRect(capX, cap2Y, capW, B);
-    ctx.fillRect(capX, cap2Y, B, capH);
-    ctx.fillStyle = borderDark;
-    ctx.fillRect(capX, cap2Y + capH - B, capW, B);
-    ctx.fillRect(capX + capW - B, cap2Y, B, capH);
-    ctx.fillStyle = borderMid;
-    ctx.fillRect(capX + 4, cap2Y + 5, 3, 3);
-    ctx.fillRect(capX + capW - 7, cap2Y + 5, 3, 3);
-  });
+    ctx.fillRect(capX, bottomY, capW, capH);
+    ctx.fillStyle = bl;
+    ctx.fillRect(capX, bottomY, capW, B);
+    ctx.fillRect(capX, bottomY, B, capH);
+    ctx.fillStyle = bd;
+    ctx.fillRect(capX, bottomY + capH - B, capW, B);
+    ctx.fillRect(capX + capW - B, bottomY, B, capH);
+    ctx.fillStyle = bm;
+    ctx.fillRect(capX + 4, bottomY + 5, 3, 3);
+    ctx.fillRect(capX + capW - 7, bottomY + 5, 3, 3);
+  }
 }
 
-/* ================= БОСС-ДИВАН ================= */
+/* ================= БОСС ================= */
 function drawBoss() {
   if (!boss) return;
-  const b = boss;
+  var b = boss;
   ctx.fillStyle = 'rgba(0,0,0,0.4)';
   ctx.fillRect(b.x + 8, b.y + b.h - 4, b.w - 16, 8);
-
   ctx.fillStyle = '#8B4513';
   ctx.fillRect(b.x, b.y, b.w, b.h * 0.4);
   ctx.fillStyle = '#A0522D';
   ctx.fillRect(b.x + 6, b.y + 6, b.w - 12, b.h * 0.35);
-
   ctx.fillStyle = '#8B4513';
   ctx.fillRect(b.x, b.y + b.h * 0.4, b.w, b.h * 0.5);
   ctx.fillStyle = '#A0522D';
   ctx.fillRect(b.x + 6, b.y + b.h * 0.4 + 6, b.w - 12, b.h * 0.5 - 12);
-
   ctx.fillStyle = '#654321';
   ctx.fillRect(b.x + 12, b.y + b.h * 0.5, 30, 30);
   ctx.fillRect(b.x + b.w - 42, b.y + b.h * 0.5, 30, 30);
-
-  ctx.fillStyle = '#654321';
   ctx.fillRect(b.x - 12, b.y + b.h * 0.3, 20, b.h * 0.7);
   ctx.fillRect(b.x + b.w - 8, b.y + b.h * 0.3, 20, b.h * 0.7);
-
   ctx.fillStyle = '#000';
   ctx.fillRect(b.x + 10, b.y + b.h, 12, 8);
   ctx.fillRect(b.x + b.w - 22, b.y + b.h, 12, 8);
-
   ctx.fillStyle = '#fff';
   ctx.fillRect(b.x + 30, b.y + 20, 20, 14);
   ctx.fillRect(b.x + b.w - 50, b.y + 20, 20, 14);
@@ -475,19 +540,17 @@ function drawBoss() {
   ctx.fillRect(b.x + b.w - 44, b.y + 24, 8, 8);
   ctx.fillRect(b.x + 28, b.y + 14, 24, 4);
   ctx.fillRect(b.x + b.w - 52, b.y + 14, 24, 4);
-
-  ctx.fillStyle = '#000';
   ctx.fillRect(b.x + 45, b.y + 55, 40, 6);
   ctx.fillStyle = '#fff';
-  for (let i = 0; i < 4; i++) {
+  for (var i = 0; i < 4; i++) {
     ctx.fillRect(b.x + 48 + i * 10, b.y + 55, 6, 6);
   }
 }
 
 function drawBossHpBar() {
-  const hpW = 140;
-  const hpX = W/2 - hpW/2;
-  const hpY = 24;
+  var hpW = 140;
+  var hpX = W/2 - hpW/2;
+  var hpY = 24;
   ctx.fillStyle = '#000';
   ctx.fillRect(hpX - 2, hpY - 2, hpW + 4, 14);
   ctx.fillStyle = '#400';
@@ -501,20 +564,21 @@ function drawBossHpBar() {
 }
 
 function drawShoes() {
-  bossShoes.forEach(s => {
+  for (var i = 0; i < bossShoes.length; i++) {
+    var s = bossShoes[i];
     ctx.fillStyle = '#000';
     ctx.fillRect(s.x, s.y, s.w, s.h);
     ctx.fillStyle = '#fff';
     ctx.fillRect(s.x, s.y, s.w, 4);
     ctx.fillStyle = '#888';
     ctx.fillRect(s.x + 4, s.y + 6, s.w - 8, 2);
-  });
+  }
 }
 
 function spawnShoe() {
   if (!boss) return;
-  const angle = Math.atan2(player.y - (boss.y + boss.h/2), player.x - boss.x);
-  const speed = 4 + (BOSS_MAX_HP - bossHp) * 0.25;
+  var angle = Math.atan2(player.y - (boss.y + boss.h/2), player.x - boss.x);
+  var speed = 4 + (BOSS_MAX_HP - bossHp) * 0.25;
   bossShoes.push({
     x: boss.x,
     y: boss.y + boss.h/2,
@@ -537,8 +601,8 @@ function updateBoss() {
     bossSpawnTimer = Math.max(22, 65 - (BOSS_MAX_HP - bossHp) * 4);
   }
 
-  for (let i = bossShoes.length - 1; i >= 0; i--) {
-    const s = bossShoes[i];
+  for (var i = bossShoes.length - 1; i >= 0; i--) {
+    var s = bossShoes[i];
     s.x += s.vx;
     s.y += s.vy;
     if (s.x < player.x + player.r && s.x + s.w > player.x - player.r &&
@@ -563,17 +627,19 @@ function updateBoss() {
 
 function winBoss() {
   running = false;
-  const prog = accounts[currentUser].progress;
-  if (score > (prog.bests[7] || 0)) prog.bests[7] = score;
-  saveAccounts(accounts);
+  if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+  try {
+    var acc = accounts[currentUser];
+    if (!acc.progress.bests[7] || score > acc.progress.bests[7]) acc.progress.bests[7] = score;
+    saveAccounts(accounts);
+    document.getElementById('hudBest').textContent = acc.progress.bests[7];
+  } catch (e) { console.error('winBoss', e); }
   document.getElementById('overTitle').textContent = 'БОСС ПОБЕЖДЁН!';
-  document.getElementById('overText').innerHTML =
-    'Ты победил Диван!<br>Счёт: <b>' + score + '</b><br>Король Майкл!';
+  document.getElementById('overText').innerHTML = 'Ты победил Диван!<br>Счёт: <b>' + score + '</b><br>Король Майкл!';
   document.getElementById('pauseOverlay').style.display = 'flex';
-  document.getElementById('hudBest').textContent = prog.bests[7];
 }
 
-/* ================= ИГРОВОЙ ЦИКЛ ================= */
+/* ================= ЦИКЛ ================= */
 function loop() {
   if (!running) return;
   frame++;
@@ -586,25 +652,22 @@ function loop() {
     updateBoss();
     if (!running) return;
   } else {
-    // ─── Бесконечный режим: плавное усложнение ───
     if (endlessMode) {
-      levelCfg.speed = 2.2 + Math.min(2.8, score * 0.10);   // макс 5.0
-      levelCfg.gap   = Math.max(130, 175 - score * 1.5);    // мин 130px
-      // spacing = 280 (не меняется) — трубы всегда далеко друг от друга
+      levelCfg.speed = 2.2 + Math.min(2.8, score * 0.10);
+      levelCfg.gap = Math.max(130, 175 - score * 1.5);
     }
 
-    // ─── ИСПРАВЛЕНИЕ БАГА: спавн труб по таймеру расстояния ───
     spawnTimer -= levelCfg.speed;
     if (spawnTimer <= 0) {
       spawnPipe();
       spawnTimer = levelCfg.spacing;
     }
 
-    for (let i = pipes.length - 1; i >= 0; i--) {
-      const pipe = pipes[i];
+    for (var i = pipes.length - 1; i >= 0; i--) {
+      var pipe = pipes[i];
       pipe.x -= levelCfg.speed;
-      const px = player.x, py = player.y, r = player.r;
-      const inX = px + r > pipe.x && px - r < pipe.x + pipe.w;
+      var px = player.x, py = player.y, r = player.r;
+      var inX = px + r > pipe.x && px - r < pipe.x + pipe.w;
       if (inX) {
         if (py - r < pipe.top || py + r > pipe.top + pipe.gap) {
           gameOver();
@@ -630,9 +693,9 @@ function loop() {
 
   if (levelCfg.bg === '#000000' || levelCfg.bg === '#2c3e50' || levelCfg.bg === '#1a0033') {
     ctx.fillStyle = 'rgba(255,255,255,0.6)';
-    for (let i = 0; i < 30; i++) {
-      const sx = (i * 137 + frame * 0.3) % W;
-      const sy = (i * 73) % H;
+    for (var j = 0; j < 30; j++) {
+      var sx = (j * 137 + frame * 0.3) % W;
+      var sy = (j * 73) % H;
       ctx.fillRect(sx, sy, 2, 2);
     }
   }
@@ -650,41 +713,45 @@ function loop() {
 
 /* ================= КОНЕЦ ИГРЫ ================= */
 function gameOver() {
+  if (!running) return;
   running = false;
-  const prog = accounts[currentUser].progress;
+  if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
 
-  if (endlessMode) {
-    if (score > (prog.endlessBest || 0)) {
-      prog.endlessBest = score;
+  try {
+    var acc = accounts[currentUser];
+    var prog = acc.progress;
+
+    if (endlessMode) {
+      if (score > (prog.endlessBest || 0)) prog.endlessBest = score;
+      saveAccounts(accounts);
+      document.getElementById('overTitle').textContent = 'ИГРА ОКОНЧЕНА';
+      document.getElementById('overText').innerHTML =
+        'Бесконечный режим<br>Счёт: <b>' + score + '</b><br>Лучший: <b>' + prog.endlessBest + '</b>';
+      document.getElementById('hudBest').textContent = prog.endlessBest;
+    } else {
+      var prevBest = prog.bests[currentLevel] || 0;
+      var newRecord = score > prevBest;
+      if (newRecord) prog.bests[currentLevel] = score;
+      if (score >= 5 && currentLevel === prog.unlocked && prog.unlocked < LEVELS.length) {
+        prog.unlocked++;
+      }
+      saveAccounts(accounts);
+      document.getElementById('overTitle').textContent = newRecord ? 'НОВЫЙ РЕКОРД!' : 'ИГРА ОКОНЧЕНА';
+      document.getElementById('overText').innerHTML =
+        'Счёт: <b>' + score + '</b><br>Рекорд: <b>' + prog.bests[currentLevel] + '</b>' +
+        (score >= 5 && currentLevel < LEVELS.length && prog.unlocked > currentLevel
+          ? '<br><span style="color:#006600;">Следующий уровень разблокирован!</span>' : '');
+      document.getElementById('hudBest').textContent = prog.bests[currentLevel];
     }
-    saveAccounts(accounts);
-    document.getElementById('overTitle').textContent = 'ИГРА ОКОНЧЕНА';
-    document.getElementById('overText').innerHTML =
-      'Бесконечный режим<br>Счёт: <b>' + score + '</b><br>Лучший: <b>' + prog.endlessBest + '</b>';
-    document.getElementById('hudBest').textContent = prog.endlessBest;
-  } else {
-    const prevBest = prog.bests[currentLevel] || 0;
-    let newRecord = false;
-    if (score > prevBest) {
-      prog.bests[currentLevel] = score;
-      newRecord = true;
-    }
-    if (score >= 5 && currentLevel === prog.unlocked && prog.unlocked < LEVELS.length) {
-      prog.unlocked++;
-    }
-    saveAccounts(accounts);
-    document.getElementById('overTitle').textContent = newRecord ? 'НОВЫЙ РЕКОРД!' : 'ИГРА ОКОНЧЕНА';
-    document.getElementById('overText').innerHTML =
-      'Счёт: <b>' + score + '</b><br>Рекорд: <b>' + prog.bests[currentLevel] + '</b>' +
-      (score >= 5 && currentLevel < LEVELS.length && prog.unlocked > currentLevel
-        ? '<br><span style="color:#006600;">Следующий уровень разблокирован!</span>' : '');
-    document.getElementById('hudBest').textContent = prog.bests[currentLevel];
+  } catch (e) {
+    console.error('gameOver', e);
   }
+
   document.getElementById('pauseOverlay').style.display = 'flex';
 }
 
 /* ================= СТАРТ ================= */
-renderAccountList();
+try { renderAccountList(); } catch (e) { console.error('init', e); }
 </script>
 </body>
 </html>
