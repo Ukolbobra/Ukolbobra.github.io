@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>MJ Flappy Bird</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background:#111;
+    font-family:'Arial Black', sans-serif;
+    color:#fff;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    overflow:hidden;
+  }
+  #app {
+    width:480px;
+    max-width:100vw;
+    position:relative;
+  }
+  .screen {
+    display:none;
+    padding:30px;
+    text-align:center;
+  }
+  .screen.active { display:block; }
+  h1 {
+    font-size:36px;
+    color:#ffd700;
+    text-shadow:0 0 20px #ffd700, 3px 3px 0 #000;
+    margin-bottom:20px;
+    letter-spacing:2px;
+  }
+  h2 { font-size:22px; margin-bottom:15px; color:#ffd700; }
+  input {
+    width:100%;
+    padding:14px;
+    font-size:16px;
+    border:2px solid #ffd700;
+    background:#222;
+    color:#fff;
+    border-radius:8px;
+    margin-bottom:12px;
+    font-family:inherit;
+  }
+  input:focus { outline:none; border-color:#fff; }
+  button {
+    width:100%;
+    padding:14px;
+    font-size:18px;
+    font-family:inherit;
+    background:linear-gradient(#ffd700,#ff9500);
+    border:none;
+    color:#000;
+    border-radius:8px;
+    cursor:pointer;
+    margin-bottom:10px;
+    transition:transform .1s;
+  }
+  button:hover { transform:scale(1.03); }
+  button:active { transform:scale(.97); }
+  button.danger { background:linear-gradient(#ff4444,#aa0000); color:#fff; }
+  button.secondary { background:linear-gradient(#555,#333); color:#fff; }
+  .acc-list { margin-top:15px; }
+  .acc-item {
+    display:flex; justify-content:space-between; align-items:center;
+    background:#222; padding:12px; border-radius:8px; margin-bottom:8px;
+    cursor:pointer; border:1px solid #444;
+  }
+  .acc-item:hover { background:#333; border-color:#ffd700; }
+  .acc-item span { font-size:14px; color:#aaa; }
+  .msg { color:#ff6666; font-size:14px; margin-bottom:10px; min-height:18px; }
+  canvas {
+    display:block;
+    margin:0 auto;
+    border-radius:12px;
+    background:#87CEEB;
+    border:4px solid #ffd700;
+  }
+  .hud {
+    display:flex; justify-content:space-between;
+    padding:8px 20px; font-size:14px;
+  }
+  #gameScreen { padding:10px; }
+  #gameScreen .screen-inner { position:relative; }
+  .pause-overlay {
+    position:absolute; inset:0;
+    background:rgba(0,0,0,.7);
+    display:none; justify-content:center; align-items:center;
+    flex-direction:column;
+    border-radius:12px;
+  }
+  .pause-overlay.show { display:flex; }
+  .lv-btn {
+    background:#222; color:#fff; border:2px solid #ffd700;
+    padding:10px; margin-bottom:8px;
+  }
+  .lv-btn.locked { border-color:#555; color:#555; cursor:not-allowed; }
+  .lv-btn .best { font-size:12px; color:#ffd700; }
+  small { color:#888; display:block; margin-top:10px; font-size:12px;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- LOGIN / ACCOUNTS -->
+  <div class="screen active" id="loginScreen">
+    <h1>MICHAEL 🕺<br>FLAPPY</h1>
+    <h2>Вход</h2>
+    <input id="username" placeholder="Имя аккаунта" maxlength="16">
+    <input id="password" type="password" placeholder="Пароль" maxlength="16">
+    <div class="msg" id="loginMsg"></div>
+    <button onclick="login()">Войти</button>
+    <button class="secondary" onclick="register()">Регистрация</button>
+    <div class="acc-list" id="accList"></div>
+    <small>Аккаунты хранятся локально в браузере</small>
+  </div>
+
+  <!-- MENU -->
+  <div class="screen" id="menuScreen">
+    <h1>Привет, <span id="helloName"></span>!</h1>
+    <h2>Выбери уровень</h2>
+    <div id="levelList"></div>
+    <button class="secondary" onclick="logout()">Сменить аккаунт</button>
+  </div>
+
+  <!-- GAME -->
+  <div class="screen" id="gameScreen">
+    <div class="hud">
+      <div>Уровень: <span id="hudLevel"></span></div>
+      <div>Счёт: <span id="hudScore">0</span></div>
+      <div>Рекорд: <span id="hudBest">0</span></div>
+    </div>
+    <div class="screen-inner">
+      <canvas id="game" width="440" height="560"></canvas>
+      <div class="pause-overlay" id="pauseOverlay">
+        <h2 id="overTitle">ИГРА ОКОНЧЕНА</h2>
+        <p id="overText" style="margin-bottom:20px;color:#ccc"></p>
+        <button onclick="restartLevel()">Играть снова</button>
+        <button class="secondary" onclick="gotoMenu()">В меню</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ================= ХРАНИЛИЩЕ АККАУНТОВ ================= */
+const STORE_KEY = 'mj_flappy_accounts_v1';
+
+function loadAccounts() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; }
+  catch { return {}; }
+}
+function saveAccounts(a) {
+  localStorage.setItem(STORE_KEY, JSON.stringify(a));
+}
+
+let currentUser = null;
+let accounts = loadAccounts();
+
+function register() {
+  const u = document.getElementById('username').value.trim();
+  const p = document.getElementById('password').value;
+  const msg = document.getElementById('loginMsg');
+  if (u.length < 3) { msg.textContent = 'Имя минимум 3 символа'; return; }
+  if (p.length < 3) { msg.textContent = 'Пароль минимум 3 символа'; return; }
+  if (accounts[u]) { msg.textContent = 'Аккаунт уже существует'; return; }
+  accounts[u] = { pass: p, progress: { unlocked: 1, bests: {} } };
+  saveAccounts(accounts);
+  msg.style.color = '#66ff66';
+  msg.textContent = 'Аккаунт создан! Теперь войди.';
+}
+
+function login() {
+  const u = document.getElementById('username').value.trim();
+  const p = document.getElementById('password').value;
+  const msg = document.getElementById('loginMsg');
+  if (!accounts[u]) { msg.style.color = '#ff6666'; msg.textContent = 'Аккаунт не найден'; return; }
+  if (accounts[u].pass !== p) { msg.style.color = '#ff6666'; msg.textContent = 'Неверный пароль'; return; }
+  currentUser = u;
+  msg.textContent = '';
+  enterMenu();
+}
+
+function logout() {
+  currentUser = null;
+  document.getElementById('username').value = '';
+  document.getElementById('password').value = '';
+  document.getElementById('menuScreen').classList.remove('active');
+  document.getElementById('loginScreen').classList.add('active');
+  renderAccountList();
+}
+
+function renderAccountList() {
+  const list = document.getElementById('accList');
+  const names = Object.keys(accounts);
+  if (!names.length) { list.innerHTML = ''; return; }
+  list.innerHTML = '<small style="margin-bottom:8px;display:block;color:#888">Существующие аккаунты (клик — подставить имя)</small>' +
+    names.map(n => `<div class="acc-item" onclick="fillUser('${n.replace(/'/g,"\\'")}')">
+      <b>${n}</b><span>нажми для ввода</span></div>`).join('');
+}
+function fillUser(n) {
+  document.getElementById('username').value = n;
+  document.getElementById('password').focus();
+}
+
+/* ================= УРОВНИ ================= */
+const LEVELS = [
+  { name: 'Billie Jean',    speed: 2.2, gap: 170, spacing: 250, gravity: 0.5, jump: -8.5,  bg: '#87CEEB', pipe:'#2ecc71' },
+  { name: 'Thriller',       speed: 2.8, gap: 150, spacing: 230, gravity: 0.55, jump: -8.5, bg: '#2c3e50', pipe:'#e74c3c' },
+  { name: 'Beat It',        speed: 3.4, gap: 135, spacing: 210, gravity: 0.6, jump: -9,   bg: '#8e44ad', pipe:'#f39c12' },
+  { name: 'Smooth Criminal',speed: 4.0, gap: 120, spacing: 190, gravity: 0.65, jump: -9.5, bg: '#16a085', pipe:'#ecf0f1' },
+  { name: 'Moonwalk',       speed: 4.8, gap: 105, spacing: 170, gravity: 0.7, jump: -10,  bg: '#000000', pipe:'#ffd700' },
+  { name: 'Dangerous',      speed: 5.6, gap: 95,  spacing: 155, gravity: 0.75, jump: -10.5,bg: '#c0392b', pipe:'#ffffff' },
+];
+
+/* ================= МЕНЮ ================= */
+function enterMenu() {
+  document.getElementById('loginScreen').classList.remove('active');
+  document.getElementById('gameScreen').classList.remove('active');
+  document.getElementById('menuScreen').classList.add('active');
+  document.getElementById('helloName').textContent = currentUser;
+  renderLevels();
+}
+
+function renderLevels() {
+  const list = document.getElementById('levelList');
+  const prog = accounts[currentUser].progress;
+  list.innerHTML = LEVELS.map((lv, i) => {
+    const idx = i + 1;
+    const unlocked = idx <= prog.unlocked;
+    const best = prog.bests[idx] || 0;
+    return `<button class="lv-btn ${unlocked ? '' : 'locked'}" ${unlocked ? `onclick="startLevel(${idx})"` : 'disabled'}>
+      ${unlocked ? '' : '🔒 '}${idx}. ${lv.name}
+      ${unlocked ? `<div class="best">Рекорд: ${best}</div>` : `<div class="best">Пройди предыдущий</div>`}
+    </button>`;
+  }).join('');
+}
+
+function gotoMenu() {
+  running = false;
+  document.getElementById('pauseOverlay').classList.remove('show');
+  enterMenu();
+}
+
+/* ================= ИГРА ================= */
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+
+let running = false;
+let currentLevel = 1;
+let score = 0;
+let frame = 0;
+let player, pipes, levelCfg;
+let rafId = null;
+
+function startLevel(n) {
+  currentLevel = n;
+  document.getElementById('menuScreen').classList.remove('active');
+  document.getElementById('gameScreen').classList.add('active');
+  document.getElementById('hudLevel').textContent = n + ' — ' + LEVELS[n-1].name;
+  document.getElementById('pauseOverlay').classList.remove('show');
+  restartLevel();
+}
+
+function restartLevel() {
+  levelCfg = LEVELS[currentLevel - 1];
+  score = 0;
+  frame = 0;
+  player = { x: 100, y: H/2, vy: 0, r: 18, rot: 0 };
+  pipes = [];
+  spawnPipe(); // первый
+  document.getElementById('hudScore').textContent = '0';
+  document.getElementById('hudBest').textContent = accounts[currentUser].progress.bests[currentLevel] || 0;
+  document.getElementById('pauseOverlay').classList.remove('show');
+  running = true;
+  if (rafId) cancelAnimationFrame(rafId);
+  loop();
+}
+
+function spawnPipe() {
+  const gap = levelCfg.gap;
+  const minTop = 60;
+  const maxTop = H - gap - 60;
+  const top = minTop + Math.random() * (maxTop - minTop);
+  pipes.push({
+    x: W,
+    top,
+    gap,
+    w: 60,
+    passed: false
+  });
+}
+
+function flap() {
+  if (!running) return;
+  player.vy = levelCfg.jump;
+}
+
+/* управление */
+canvas.addEventListener('mousedown', flap);
+canvas.addEventListener('touchstart', e => { e.preventDefault(); flap(); }, {passive:false});
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space' || e.code === 'ArrowUp') {
+    e.preventDefault();
+    if (document.getElementById('gameScreen').classList.contains('active')) flap();
+  }
+});
+
+/* отрисовка Майкла (простая стилизованная фигура) */
+function drawMichael(p) {
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.rotate(p.rot);
+
+  // тень/шляпа
+  ctx.fillStyle = '#000';
+  ctx.beginPath();
+  ctx.ellipse(0, -22, 22, 6, 0, 0, Math.PI*2); // поля шляпы
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(0, -28, 14, 12, 0, 0, Math.PI*2); // тулья
+  ctx.fill();
+
+  // голова
+  ctx.fillStyle = '#8d5524';
+  ctx.beginPath();
+  ctx.arc(0, -6, 16, 0, Math.PI*2);
+  ctx.fill();
+
+  // очки
+  ctx.fillStyle = '#111';
+  ctx.fillRect(-12, -10, 10, 5);
+  ctx.fillRect(2, -10, 10, 5);
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(-11, -9, 3, 2);
+  ctx.fillRect(3, -9, 3, 2);
+
+  // улыбка
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(0, 0, 6, 0.1*Math.PI, 0.9*Math.PI);
+  ctx.stroke();
+
+  // тело (пиджак)
+  ctx.fillStyle = '#111';
+  ctx.beginPath();
+  ctx.moveTo(-14, 8);
+  ctx.lineTo(14, 8);
+  ctx.lineTo(10, 28);
+  ctx.lineTo(-10, 28);
+  ctx.closePath();
+  ctx.fill();
+
+  // белая рубашка
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.moveTo(-4, 8);
+  ctx.lineTo(4, 8);
+  ctx.lineTo(2, 26);
+  ctx.lineTo(-2, 26);
+  ctx.closePath();
+  ctx.fill();
+
+  // ботинки
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(-10, 28, 8, 6);
+  ctx.fillRect(2, 28, 8, 6);
+
+  ctx.restore();
+}
+
+function loop() {
+  if (!running) return;
+  frame++;
+
+  // физика
+  player.vy += levelCfg.gravity;
+  player.y += player.vy;
+  player.rot = Math.max(-0.5, Math.min(1.2, player.vy * 0.06));
+
+  // трубы
+  if (frame % Math.floor(levelCfg.spacing / levelCfg.speed) === 0) spawnPipe();
+  for (let i = pipes.length - 1; i >= 0; i--) {
+    const pipe = pipes[i];
+    pipe.x -= levelCfg.speed;
+
+    // столкновение
+    const px = player.x, py = player.y, r = player.r;
+    const inX = px + r > pipe.x && px - r < pipe.x + pipe.w;
+    if (inX) {
+      if (py - r < pipe.top || py + r > pipe.top + pipe.gap) {
+        gameOver();
+        return;
+      }
+    }
+    // счёт
+    if (!pipe.passed && pipe.x + pipe.w < player.x - r) {
+      pipe.passed = true;
+      score++;
+      document.getElementById('hudScore').textContent = score;
+    }
+    if (pipe.x + pipe.w < -20) pipes.splice(i, 1);
+  }
+
+  // границы
+  if (player.y + player.r > H || player.y - player.r < 0) {
+    gameOver();
+    return;
+  }
+
+  // отрисовка
+  // фон
+  ctx.fillStyle = levelCfg.bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // декоративные "звёзды"/луна для тёмных уровней
+  if (levelCfg.bg === '#000000' || levelCfg.bg === '#2c3e50') {
+    ctx.fillStyle = 'rgba(255,255,255,0.6)';
+    for (let i = 0; i < 30; i++) {
+      const sx = (i * 137 + frame * 0.3) % W;
+      const sy = (i * 73) % H;
+      ctx.fillRect(sx, sy, 2, 2);
+    }
+  }
+
+  // трубы
+  pipes.forEach(p => {
+    ctx.fillStyle = levelCfg.pipe;
+    ctx.fillRect(p.x, 0, p.w, p.top);
+    ctx.fillRect(p.x, p.top + p.gap, p.w, H - (p.top + p.gap));
+    // блики
+    ctx.fillStyle = 'rgba(255,255,255,0.25)';
+    ctx.fillRect(p.x + 6, 0, 8, p.top);
+    ctx.fillRect(p.x + 6, p.top + p.gap, 8, H - (p.top + p.gap));
+    // крышки
+    ctx.fillStyle = 'rgba(0,0,0,0.25)';
+    ctx.fillRect(p.x - 4, p.top - 10, p.w + 8, 10);
+    ctx.fillRect(p.x - 4, p.top + p.gap, p.w + 8, 10);
+  });
+
+  // Майкл
+  drawMichael(player);
+
+  rafId = requestAnimationFrame(loop);
+}
+
+function gameOver() {
+  running = false;
+  const prog = accounts[currentUser].progress;
+  const prevBest = prog.bests[currentLevel] || 0;
+  let newRecord = false;
+  if (score > prevBest) {
+    prog.bests[currentLevel] = score;
+    newRecord = true;
+  }
+  // разблокировка следующего уровня при достижении 5 очков
+  if (score >= 5 && currentLevel === prog.unlocked && prog.unlocked < LEVELS.length) {
+    prog.unlocked++;
+  }
+  saveAccounts(accounts);
+
+  document.getElementById('overTitle').textContent = newRecord ? '🏆 НОВЫЙ РЕКОРД!' : 'ИГРА ОКОНЧЕНА';
+  document.getElementById('overText').innerHTML =
+    `Счёт: <b>${score}</b><br>Рекорд: <b>${prog.bests[currentLevel]}</b>` +
+    (score >= 5 && currentLevel < LEVELS.length && prog.unlocked > currentLevel ? '<br><span style="color:#66ff66">Следующий уровень разблокирован!</span>' : '');
+  document.getElementById('pauseOverlay').classList.add('show');
+  document.getElementById('hudBest').textContent = prog.bests[currentLevel];
+}
+
+/* ================= СТАРТ ================= */
+renderAccountList();
+</script>
+</body>
+</html>
