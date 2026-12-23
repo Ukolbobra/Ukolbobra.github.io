@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<!--
+Created using JS Bin
+http://jsbin.com
+
+Copyright (c) 2026 by anonymous (http://jsbin.com/yohipajoqi/1/edit)
+
+Released under the MIT license: http://jsbin.mit-license.org
+-->
+<meta name="robots" content="noindex">
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Michael's Trains — Endless Ride</title>
+<script>
+(()=>{var r=["@font-face{font-family:'Minecraft Rus';src:url('https://mcmikemine.github.io/minecraft.ttf') format('truetype');font-display:swap}","*,*::before,*::after{font-family:'Minecraft Rus','Courier New',monospace!important;-webkit-font-smoothing:none!important;font-smooth:never!important;text-rendering:optimizeSpeed!important}","html,body{background:#ffffff!important;color:#000000!important;font-size:12px!important;line-height:1.45!important}","a,a:link{color:#0000cc!important;text-decoration:underline!important}","a:visited{color:#551a8b!important}","a:hover{color:#cc0000!important}","table{border-collapse:collapse!important}","table td,table th{border:1px solid #003366!important}","th,thead,header{background:#003366!important;color:#ffffff!important}","button,input[type=button],input[type=submit],input[type=reset],.btn,[role=button]{background:#d4d0c8!important;color:#000000!important;border-top:2px solid #ffffff!important;border-left:2px solid #ffffff!important;border-right:2px solid #808080!important;border-bottom:2px solid #808080!important;padding:3px 9px!important;font-family:'Minecraft Rus','Courier New',monospace!important;font-size:12px!important;cursor:pointer!important;border-radius:0!important;box-shadow:none!important}","input,textarea,select{background:#ffffff!important;color:#000000!important;border:1px solid #003366!important;border-radius:0!important}","img,video,canvas{image-rendering:pixelated!important}","::selection{background:#003366!important;color:#ffffff!important}","*{border-radius:0!important;box-shadow:none!important;text-shadow:none!important}"];var s=document.createElement("style");s.textContent=r.join("");document.head.appendChild(s);})();
+</script>
+<style>
+  :root {
+    --c-primary: #003366;
+    --c-primary-dark: #001a33;
+    --c-accent: #ffe14a;
+  }
+
+  body{margin:0;padding:14px!important;}
+  #app{max-width:760px;margin:0 auto;}
+  .hdr{background:var(--c-primary);color:#fff;font-size:18px;letter-spacing:3px;padding:9px 12px;border:2px solid var(--c-primary-dark);margin-bottom:10px;text-align:center;}
+  .panel{background:#d4d0c8;border:2px solid #808080;border-top-color:#fff;border-left-color:#fff;padding:10px;}
+  .hud{display:flex;flex-wrap:wrap;gap:16px;align-items:center;background:var(--c-primary);color:#fff;padding:6px 10px;margin-bottom:8px;border:1px solid var(--c-primary-dark);font-size:13px;}
+  .hud b{color:var(--c-accent);}
+  .screen{position:relative;background:#000;line-height:0;border:2px solid #808080;border-top-color:#fff;border-left-color:#fff;overflow:hidden;}
+  #cv{display:block;width:100%;height:auto;image-rendering:pixelated;}
+  .scan{position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(0,0,0,0.12) 0px, rgba(0,0,0,0.12) 1px,rgba(0,0,0,0) 1px, rgba(0,0,0,0) 3px);}
+  .ctrls{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+  .hint{margin-top:10px;font-size:11px;color:#333;line-height:1.6;}
+  .hint b{background:var(--c-primary);color:#fff;padding:0 4px;}
+
+  .drive-panel{display:flex;gap:8px;margin-top:10px;}
+  .drive-block{flex:1;background:#d4d0c8;border:2px solid;border-color:#ffffff #808080 #808080 #ffffff;padding:8px;}
+  .drive-label{background:var(--c-primary);color:#fff;font-size:11px;letter-spacing:2px;padding:4px 6px;margin-bottom:8px;text-align:center;border:1px solid var(--c-primary-dark);}
+  .lever-ticks{display:flex;justify-content:space-between;font-size:9px;color:var(--c-primary);padding:0 8px;margin-bottom:3px;}
+  #speedlever{-webkit-appearance:none;appearance:none;display:block;width:100%;height:22px;margin:0;background:#808080;border:2px solid;border-color:var(--c-primary) #ffffff #ffffff var(--c-primary);outline:none;cursor:pointer;}
+  #speedlever::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:22px;background:var(--c-primary);border:2px solid;border-color:#ffffff var(--c-primary-dark) var(--c-primary-dark) #ffffff;cursor:pointer;border-radius:0;margin-top:-2px;}
+  #speedlever::-moz-range-thumb{width:20px;height:22px;background:var(--c-primary);border:2px solid;border-color:#ffffff var(--c-primary-dark) var(--c-primary-dark) #ffffff;cursor:pointer;border-radius:0;}
+  .lever-value{margin-top:8px;text-align:center;font-size:11px;color:var(--c-primary);}
+  .lever-value b{display:inline-block;background:var(--c-accent);color:#000000;padding:1px 10px;border:1px solid var(--c-primary);min-width:22px;}
+  .speedo-display{background:#ffffff;border:2px solid;border-color:var(--c-primary) #ffffff #ffffff var(--c-primary);padding:10px 8px;text-align:center;}
+  .speedo-value{font-size:44px;color:var(--c-primary);letter-spacing:3px;line-height:1;}
+  .speedo-unit{font-size:10px;color:var(--c-primary);letter-spacing:3px;margin:4px 0 10px 0;}
+  .speedo-bar{height:14px;background:#c0c0c0;border:2px solid;border-color:#808080 #ffffff #ffffff #808080;overflow:hidden;}
+  .speedo-fill{height:100%;width:0%;background:var(--c-primary);transition:width 0.08s linear;}
+
+  /* ===== ПАНЕЛЬ НАСТРОЕК ===== */
+  .settings-panel{
+    display:none;
+    margin-top:10px;
+    background:#d4d0c8;
+    border:2px solid;
+    border-color:#ffffff #808080 #808080 #ffffff;
+    padding:10px;
+  }
+  .settings-panel.open{ display:block; }
+  .settings-title{
+    background:var(--c-primary);
+    color:#fff;
+    font-size:11px;
+    letter-spacing:2px;
+    padding:4px 6px;
+    margin-bottom:10px;
+    text-align:center;
+    border:1px solid var(--c-primary-dark);
+  }
+  .settings-row{
+    margin-bottom:10px;
+    color:#000;
+    font-size:11px;
+  }
+  .settings-row label{
+    display:block;
+    margin-bottom:4px;
+    color:var(--c-primary);
+    letter-spacing:1px;
+  }
+  .settings-row label b{
+    background:var(--c-accent);
+    color:#000;
+    padding:0 6px;
+    border:1px solid var(--c-primary);
+  }
+  .settings-slider{
+    -webkit-appearance:none;
+    appearance:none;
+    display:block;
+    width:100%;
+    height:22px;
+    margin:0;
+    background:#808080;
+    border:2px solid;
+    border-color:var(--c-primary) #ffffff #ffffff var(--c-primary);
+    outline:none;
+    cursor:pointer;
+  }
+  .settings-slider::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    appearance:none;
+    width:20px;
+    height:22px;
+    background:var(--c-primary);
+    border:2px solid;
+    border-color:#ffffff var(--c-primary-dark) var(--c-primary-dark) #ffffff;
+    cursor:pointer;
+    border-radius:0;
+    margin-top:-2px;
+  }
+  .settings-slider::-moz-range-thumb{
+    width:20px;
+    height:22px;
+    background:var(--c-primary);
+    border:2px solid;
+    border-color:#ffffff var(--c-primary-dark) var(--c-primary-dark) #ffffff;
+    cursor:pointer;
+    border-radius:0;
+  }
+  .theme-buttons{
+    display:flex;
+    gap:4px;
+    margin-top:6px;
+  }
+  .theme-buttons button{
+    flex:1;
+    font-size:10px !important;
+    padding:5px 2px !important;
+  }
+  .theme-btn.active{
+    background:var(--c-primary) !important;
+    color:#ffffff !important;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hdr">MICHAEL'S TRAINS</div>
+  <div class="panel">
+    <div class="hud">
+      <span>ПРОЙДЕНО: <b id="dist">0</b> м</span>
+      <span>СТРЕЛКА: <b id="forkIndicator">—</b></span>
+    </div>
+    <div class="screen">
+      <canvas id="cv"></canvas>
+      <div class="scan"></div>
+    </div>
+    <div class="drive-panel">
+      <div class="drive-block">
+        <div class="drive-label">РЫЧАГ СКОРОСТИ</div>
+        <div class="lever-ticks">
+          <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span>
+          <span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span>
+        </div>
+        <input type="range" id="speedlever" min="0" max="10" value="5" step="1">
+        <div class="lever-value">ПОЛОЖЕНИЕ: <b id="leverValue">5</b></div>
+      </div>
+      <div class="drive-block">
+        <div class="drive-label">СПИДОМЕТР</div>
+        <div class="speedo-display">
+          <div class="speedo-value"><span id="speedoNum">0</span></div>
+          <div class="speedo-unit">КМ/Ч</div>
+          <div class="speedo-bar"><div class="speedo-fill" id="speedoFill"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="ctrls">
+      <button id="pausebtn">ПАУЗА</button>
+      <button id="restartbtn">ЗАНОВО</button>
+      <button id="forkbtn">СТРЕЛКА →</button>
+      <button id="settingsbtn">НАСТРОЙКИ</button>
+    </div>
+    <div id="settingsPanel" class="settings-panel">
+      <div class="settings-title">НАСТРОЙКИ</div>
+      <div class="settings-row">
+        <label>ПОЛЕ ЗРЕНИЯ: <b id="fovValue">60</b>°</label>
+        <input type="range" id="fovSlider" class="settings-slider" min="40" max="100" value="60" step="5">
+      </div>
+      <div class="settings-row">
+        <label>ЦВЕТ ОФОРМЛЕНИЯ:</label>
+        <div class="theme-buttons">
+          <button class="theme-btn active" data-theme="blue">СИНИЙ</button>
+          <button class="theme-btn" data-theme="red">КРАСНЫЙ</button>
+          <button class="theme-btn" data-theme="green">ЗЕЛЁНЫЙ</button>
+          <button class="theme-btn" data-theme="purple">ФИОЛЕТОВЫЙ</button>
+        </div>
+      </div>
+    </div>
+    <div class="hint">
+      Бесконечная поездка на «Ласточке» (5 вагонов). Поезд повторяет рельеф.
+      <b>Рычаг</b> — скорость, <b>СТРЕЛКА</b> — переключить ближайшую развилку,
+      <b>НАСТРОЙКИ</b> — поле зрения и цвет. <b>Пробел</b> — пауза, <b>R</b> — заново.
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  /* ================== КОНФИГ ================== */
+  const CFG = {
+    renderW: 320,
+    renderH: 240,
+    fogNear: 45,
+    fogFar: 140,
+
+    pathStep: 1.5,
+    pathGenerateAhead: 220,
+    preSteps: 20,          // сколько точек назад от старта (для хвоста поезда)
+
+    chunkSize: 20,
+    chunkAhead: 5,
+    chunkBehind: 2,
+
+    camBack: 10.0,
+    camHeight: 5.5,
+    camLookAhead: 5.5,
+    camLerpPos: 4.0,
+    camLerpDir: 5.0,
+    camLerpLook: 8.0,
+
+    maxSpeedKmh: 160,
+    startLever: 5,
+
+    terrainSize: 400,
+    terrainSeg: 160
+  };
+  const MAX_SPEED_MS = CFG.maxSpeedKmh / 3.6;
+  const TERRAIN_HALF = CFG.terrainSize / 2;
+  const TERRAIN_STEP = CFG.terrainSize / CFG.terrainSeg;
+  const PRE_COUNT = CFG.preSteps;
+
+  /* ================== СЦЕНА ================== */
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x87ceeb);
+  scene.fog = new THREE.Fog(0x87ceeb, CFG.fogNear, CFG.fogFar);
+
+  const camera = new THREE.PerspectiveCamera(60, CFG.renderW / CFG.renderH, 0.1, 400);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: false });
+  renderer.setSize(CFG.renderW, CFG.renderH);
+  renderer.setPixelRatio(1);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.domElement.style.width = '100%';
+  renderer.domElement.style.height = 'auto';
+  renderer.domElement.style.imageRendering = 'pixelated';
+
+  const canvasEl = document.querySelector('#cv');
+  canvasEl.replaceWith(renderer.domElement);
+  renderer.domElement.id = 'cv';
+
+  /* ================== СВЕТ ================== */
+  scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.9);
+  sun.position.set(15, 25, 15);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(512, 512);
+  sun.shadow.camera.left = -40;
+  sun.shadow.camera.right = 40;
+  sun.shadow.camera.top = 40;
+  sun.shadow.camera.bottom = -40;
+  sun.shadow.camera.near = 1;
+  sun.shadow.camera.far = 120;
+  scene.add(sun);
+  scene.add(sun.target);
+
+  /* ================== РЕЛЬЕФ ================== */
+  function terrainHeight(x, z) {
+    return (
+      Math.sin(x * 0.08) * 2.2 +
+      Math.cos(z * 0.10) * 1.8 +
+      Math.sin((x + z) * 0.05) * 2.0 +
+      Math.sin(x * 0.17 + z * 0.13) * 0.5
+    );
+  }
+
+  function terrainMeshHeight(x, z) {
+    const gx = (x + TERRAIN_HALF) / TERRAIN_STEP;
+    const gz = (TERRAIN_HALF - z) / TERRAIN_STEP;
+    const x0 = Math.max(0, Math.min(CFG.terrainSeg - 1, Math.floor(gx)));
+    const z0 = Math.max(0, Math.min(CFG.terrainSeg - 1, Math.floor(gz)));
+    const fx = gx - x0;
+    const fz = gz - z0;
+
+    const x0w = x0 * TERRAIN_STEP - TERRAIN_HALF;
+    const x1w = x0w + TERRAIN_STEP;
+    const z0w = TERRAIN_HALF - z0 * TERRAIN_STEP;
+    const z1w = z0w - TERRAIN_STEP;
+
+    const h00 = terrainHeight(x0w, z0w);
+    const h10 = terrainHeight(x1w, z0w);
+    const h01 = terrainHeight(x0w, z1w);
+    const h11 = terrainHeight(x1w, z1w);
+
+    const h0 = h00 + (h10 - h00) * fx;
+    const h1 = h01 + (h11 - h01) * fx;
+    return h0 + (h1 - h0) * fz;
+  }
+
+  /* ================== ЗЕМЛЯ ================== */
+  (function buildGround() {
+    const geo = new THREE.PlaneGeometry(
+      CFG.terrainSize, CFG.terrainSize,
+      CFG.terrainSeg, CFG.terrainSeg
+    );
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const lx = pos.getX(i);
+      const ly = pos.getY(i);
+      pos.setZ(i, terrainHeight(lx, -ly));
+    }
+    geo.computeVertexNormals();
+    const ground = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: 0x5b8f47 }));
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+  })();
+
+  /* ================== ПУТЬ ================== */
+  let pathPoints = [];
+  let pathGen = null;
+
+  function initPath() {
+    pathPoints = [];
+
+    // Pre-path: 20 точек НАЗАД от старта, в направлении -Z (angle=0 => forward=+Z).
+    // Это нужно, чтобы хвостовые вагоны в момент спавна (trainDist ~ 0) имели
+    // валидные точки на пути и не схлопывались в битый кватернион.
+    for (let i = PRE_COUNT; i >= 1; i--) {
+      const z = -i * CFG.pathStep;
+      pathPoints.push({
+        x: 0,
+        y: terrainMeshHeight(0, z),
+        z: z,
+        angle: 0,
+        dist: z
+      });
+    }
+
+    // Стартовая точка
+    pathPoints.push({ x: 0, y: terrainMeshHeight(0, 0), z: 0, angle: 0, dist: 0 });
+
+    pathGen = {
+      x: 0, z: 0, angle: 0,
+      mode: 'straight',
+      modeStepsLeft: 22,
+      curveDir: 1,
+      curveRate: 0.015
+    };
+    for (let i = 0; i < 200; i++) generatePathPoint();
+  }
+
+  function generatePathPoint() {
+    if (pathGen.modeStepsLeft <= 0) {
+      if (pathGen.mode === 'straight') {
+        pathGen.mode = 'curve';
+        pathGen.curveDir = Math.random() < 0.5 ? -1 : 1;
+        pathGen.curveRate = 0.008 + Math.random() * 0.015;
+        pathGen.modeStepsLeft = 20 + Math.floor(Math.random() * 40);
+      } else {
+        pathGen.mode = 'straight';
+        pathGen.modeStepsLeft = 20 + Math.floor(Math.random() * 60);
+      }
+    }
+
+    if (pathGen.mode === 'curve') {
+      const next = pathGen.angle + pathGen.curveDir * pathGen.curveRate;
+      if (Math.abs(next) <= 0.8) {
+        pathGen.angle = next;
+      } else {
+        pathGen.mode = 'straight';
+        pathGen.modeStepsLeft = 25 + Math.floor(Math.random() * 35);
+      }
+    } else {
+      pathGen.angle *= 0.995;
+    }
+
+    const distOrigin = Math.hypot(pathGen.x, pathGen.z);
+    if (distOrigin > 55) {
+      const targetAngle = Math.atan2(-pathGen.x, -pathGen.z);
+      let diff = targetAngle - pathGen.angle;
+      while (diff > Math.PI) diff -= 2 * Math.PI;
+      while (diff < -Math.PI) diff += 2 * Math.PI;
+      pathGen.angle += diff * Math.min(0.18, (distOrigin - 55) / 80);
+    }
+    pathGen.modeStepsLeft--;
+
+    pathGen.x += Math.sin(pathGen.angle) * CFG.pathStep;
+    pathGen.z += Math.cos(pathGen.angle) * CFG.pathStep;
+
+    const prevDist = pathPoints[pathPoints.length - 1].dist;
+    pathPoints.push({
+      x: pathGen.x,
+      y: terrainMeshHeight(pathGen.x, pathGen.z),
+      z: pathGen.z,
+      angle: pathGen.angle,
+      dist: prevDist + CFG.pathStep
+    });
+  }
+
+  function ensurePathAhead(trainDist) {
+    while (pathPoints[pathPoints.length - 1].dist < trainDist + CFG.pathGenerateAhead) {
+      generatePathPoint();
+    }
+  }
+
+  /* ================== ИНТЕРПОЛЯЦИЯ ================== */
+  function interpFromArray(arr, dist) {
+    if (!arr || arr.length === 0) return { x: 0, y: 0, z: 0, angle: 0 };
+    const baseDist = arr[0].dist;
+    const idx = (dist - baseDist) / CFG.pathStep;
+    const i0 = Math.floor(idx);
+    const i1 = Math.min(i0 + 1, arr.length - 1);
+    if (i0 < 0) return arr[0];
+    if (i0 >= arr.length) return arr[arr.length - 1];
+    const t = idx - i0;
+    const a = arr[i0], b = arr[i1];
+    return {
+      x: a.x + (b.x - a.x) * t,
+      y: (a.y || 0) + ((b.y || 0) - (a.y || 0)) * t,
+      z: a.z + (b.z - a.z) * t,
+      angle: a.angle + (b.angle - a.angle) * t
+    };
+  }
+
+  /* ================== РАЗВИЛКИ ================== */
+  const forks = [];
+  const forkVisualGroup = new THREE.Group();
+  scene.add(forkVisualGroup);
+
+  function createFork(startDist) {
+    const forkLen = 32;
+    const steps = Math.floor(forkLen / CFG.pathStep);
+    const detour = [];
+    const side = Math.random() < 0.5 ? 1 : -1;
+    const maxOffset = 4.2;
+
+    for (let i = 0; i <= steps; i++) {
+      const dist = startDist + i * CFG.pathStep;
+      const mainPos = interpFromArray(pathPoints, dist);
+      const t = i / steps;
+      const offset = Math.sin(t * Math.PI) * maxOffset * side;
+      const perpX = Math.cos(mainPos.angle);
+      const perpZ = -Math.sin(mainPos.angle);
+      const tx = mainPos.x + perpX * offset;
+      const tz = mainPos.z + perpZ * offset;
+      detour.push({
+        x: tx,
+        y: terrainMeshHeight(tx, tz),
+        z: tz,
+        angle: mainPos.angle,
+        dist: dist
+      });
+    }
+
+    const fork = {
+      startDist,
+      endDist: startDist + forkLen,
+      detour,
+      choice: Math.random() < 0.4 ? 1 : 0,
+      switchMesh: null,
+      switchLight: null
+    };
+
+    const pos = interpFromArray(pathPoints, startDist);
+    const color = fork.choice === 1 ? 0xffff00 : 0x00ff00;
+
+    const marker = new THREE.Group();
+    const pole = new THREE.Mesh(
+      new THREE.BoxGeometry(0.12, 1.2, 0.12),
+      new THREE.MeshLambertMaterial({ color: 0x333333 })
+    );
+    pole.position.y = 0.6;
+    marker.add(pole);
+
+    const light = new THREE.Mesh(
+      new THREE.BoxGeometry(0.35, 0.35, 0.35),
+      new THREE.MeshBasicMaterial({ color: color })
+    );
+    light.position.y = 1.4;
+    marker.add(light);
+
+    const perpX = Math.cos(pos.angle);
+    const perpZ = -Math.sin(pos.angle);
+    marker.position.set(pos.x + perpX * 1.5, pos.y, pos.z + perpZ * 1.5);
+    forkVisualGroup.add(marker);
+
+    fork.switchMesh = marker;
+    fork.switchLight = light;
+
+    forks.push(fork);
+    return fork;
+  }
+
+  function updateForks(trainDist) {
+    for (let i = forks.length - 1; i >= 0; i--) {
+      if (forks[i].endDist < trainDist - 80) {
+        if (forks[i].switchMesh) forkVisualGroup.remove(forks[i].switchMesh);
+        forks.splice(i, 1);
+      }
+    }
+    while (state.nextForkDist < trainDist + CFG.pathGenerateAhead - 40) {
+      if (state.nextForkDist + 40 < pathPoints[pathPoints.length - 1].dist) {
+        createFork(state.nextForkDist);
+        state.nextForkDist += 90 + Math.random() * 70;
+      } else break;
+    }
+  }
+
+  function updateForkMarker(fork) {
+    if (!fork.switchLight) return;
+    const col = fork.choice === 1 ? 0xffff00 : 0x00ff00;
+    fork.switchLight.material.color.setHex(col);
+  }
+
+  function toggleNextFork() {
+    // Ищем ближайшую развилку впереди
+    let target = null;
+    for (const f of forks) {
+      if (f.startDist > state.trainDist) {
+        if (!target || f.startDist < target.startDist) target = f;
+      }
+    }
+    if (!target) return;
+    target.choice = 1 - target.choice;
+    updateForkMarker(target);
+  }
+
+  function getPathPos(dist) {
+    for (const fork of forks) {
+      if (dist >= fork.startDist && dist <= fork.endDist && fork.choice === 1) {
+        return interpFromArray(fork.detour, dist);
+      }
+    }
+    return interpFromArray(pathPoints, dist);
+  }
+
+  /* ================== МАТЕРИАЛЫ ================== */
+  const ballastMat = new THREE.MeshLambertMaterial({ color: 0x8a8578 });
+  const railMat    = new THREE.MeshLambertMaterial({ color: 0xbbbbbb });
+  const sleeperMat = new THREE.MeshLambertMaterial({ color: 0x6a5a48 });
+  const sleeperGeo = new THREE.BoxGeometry(1.2, 0.06, 0.2);
+
+  const trunkMat  = new THREE.MeshLambertMaterial({ color: 0x6b4423 });
+  const leafMat1  = new THREE.MeshLambertMaterial({ color: 0x3a7a2a });
+  const leafMat2  = new THREE.MeshLambertMaterial({ color: 0x2e6a22 });
+  const leafMat3  = new THREE.MeshLambertMaterial({ color: 0x4a8a38 });
+
+  /* ================== ЛЕНТА ================== */
+  function buildRibbon(pts, offL, offR, yOffset, mat) {
+    const positions = [];
+    const indices = [];
+
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      const c = Math.cos(p.angle);
+      const s = Math.sin(p.angle);
+
+      const lx = p.x + c * offL;
+      const lz = p.z - s * offL;
+      const ly = terrainMeshHeight(lx, lz) + yOffset;
+
+      const rx = p.x + c * offR;
+      const rz = p.z - s * offR;
+      const ry = terrainMeshHeight(rx, rz) + yOffset;
+
+      positions.push(lx, ly, lz);
+      positions.push(rx, ry, rz);
+    }
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
+      indices.push(a, c, b, b, c, d);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geo.setIndex(indices);
+    geo.computeVertexNormals();
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.receiveShadow = true;
+    return mesh;
+  }
+
+  /* ================== ДЕРЕВЬЯ ================== */
+  function buildTree() {
+    const tree = new THREE.Group();
+    const trunk = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.5, 0.3), trunkMat);
+    trunk.position.y = 0.75;
+    tree.add(trunk);
+
+    const leafChoice = Math.random();
+    const leafMat = leafChoice < 0.33 ? leafMat1 : (leafChoice < 0.66 ? leafMat2 : leafMat3);
+
+    const f1 = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.2, 1.4), leafMat);
+    f1.position.y = 1.9;
+    tree.add(f1);
+    const f2 = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.8, 1.0), leafMat);
+    f2.position.y = 2.7;
+    tree.add(f2);
+    return tree;
+  }
+
+  function buildTreesInRange(pts, group, rangeStart, rangeEnd) {
+    let d = rangeStart + Math.random() * 3;
+    while (d < rangeEnd) {
+      const pos = interpFromArray(pts, d);
+      const perpX = Math.cos(pos.angle);
+      const perpZ = -Math.sin(pos.angle);
+
+      for (const side of [-1, 1]) {
+        if (Math.random() < 0.72) {
+          const offset = (3.5 + Math.random() * 16) * side;
+          const tx = pos.x + perpX * offset;
+          const tz = pos.z + perpZ * offset;
+          const ty = terrainMeshHeight(tx, tz);
+          const tree = buildTree();
+          tree.position.set(tx, ty, tz);
+          tree.rotation.y = Math.random() * Math.PI * 2;
+          tree.scale.setScalar(0.65 + Math.random() * 0.85);
+          group.add(tree);
+        }
+      }
+      d += 2.2 + Math.random() * 3.5;
+    }
+  }
+
+  /* ================== ЧАНКИ ================== */
+  const chunkGroup = new THREE.Group();
+  scene.add(chunkGroup);
+  const chunks = new Map();
+
+  const _yAxis = new THREE.Vector3(0, 1, 0);
+  const _zAxis = new THREE.Vector3(0, 0, 1);
+  const _qYaw  = new THREE.Quaternion();
+  const _qRoll = new THREE.Quaternion();
+
+  function buildTrackSegment(pts, group, rangeStart, rangeEnd) {
+    if (pts.length < 2) return;
+    group.add(buildRibbon(pts, -0.9, 0.9, 0.10, ballastMat));
+    group.add(buildRibbon(pts, -0.55, -0.45, 0.22, railMat));
+    group.add(buildRibbon(pts, 0.45, 0.55, 0.22, railMat));
+
+    const s = Math.max(rangeStart, pts[0].dist);
+    const e = Math.min(rangeEnd, pts[pts.length - 1].dist);
+    const startRound = Math.ceil(s / 0.9) * 0.9;
+    for (let d = startRound; d < e; d += 0.9) {
+      const pos = interpFromArray(pts, d);
+      const perpX = Math.cos(pos.angle);
+      const perpZ = -Math.sin(pos.angle);
+
+      const halfL = 0.6;
+      const hl = terrainMeshHeight(pos.x + perpX * halfL, pos.z + perpZ * halfL);
+      const hr = terrainMeshHeight(pos.x - perpX * halfL, pos.z - perpZ * halfL);
+      const centerH = (hl + hr) * 0.5;
+      const roll = Math.atan2(hr - hl, 2 * halfL);
+
+      const sleeper = new THREE.Mesh(sleeperGeo, sleeperMat);
+      sleeper.position.set(pos.x, centerH + 0.16, pos.z);
+
+      _qYaw.setFromAxisAngle(_yAxis, pos.angle);
+      _qRoll.setFromAxisAngle(_zAxis, roll);
+      _qYaw.multiply(_qRoll);
+      sleeper.quaternion.copy(_qYaw);
+
+      group.add(sleeper);
+    }
+  }
+
+  function buildChunk(chunkIdx) {
+    // offset на PRE_COUNT — chunkIdx=0 соответствует dist=0, chunkIdx=-1 — pre-path
+    const startIdx = PRE_COUNT + chunkIdx * CFG.chunkSize;
+    const endIdx = startIdx + CFG.chunkSize;
+    if (endIdx <= 0) return;
+    if (endIdx >= pathPoints.length) return;
+    const safeStart = Math.max(0, startIdx);
+    if (endIdx - safeStart < 1) return;
+
+    const pts = pathPoints.slice(safeStart, endIdx + 1);
+    if (pts.length < 2) return;
+
+    const startDist = pts[0].dist;
+    const endDist = pts[pts.length - 1].dist;
+    const group = new THREE.Group();
+
+    buildTrackSegment(pts, group, startDist, endDist);
+
+    for (const fork of forks) {
+      if (fork.endDist >= startDist && fork.startDist <= endDist) {
+        const detPts = fork.detour.filter(
+          p => p.dist >= startDist - CFG.pathStep && p.dist <= endDist + CFG.pathStep
+        );
+        if (detPts.length >= 2) {
+          buildTrackSegment(detPts, group, startDist, endDist);
+        }
+      }
+    }
+
+    buildTreesInRange(pts, group, startDist, endDist);
+
+    chunkGroup.add(group);
+    chunks.set(chunkIdx, { group, startDist, endDist });
+  }
+
+  function updateChunks(trainDist) {
+    const trainChunk = Math.floor(trainDist / (CFG.chunkSize * CFG.pathStep));
+    const maxChunk = trainChunk + CFG.chunkAhead;
+    for (let c = trainChunk - CFG.chunkBehind; c <= maxChunk; c++) {
+      if (!chunks.has(c)) buildChunk(c);
+    }
+    const minKeep = trainChunk - CFG.chunkBehind;
+    for (const [c, chunk] of chunks) {
+      if (c < minKeep) {
+        chunkGroup.remove(chunk.group);
+        chunk.group.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+        chunks.delete(c);
+      }
+    }
+  }
+
+  /* ================== ПОЕЗД «ЛАСТОЧКА» ================== */
+  const trainMats = {
+    white:     new THREE.MeshLambertMaterial({ color: 0xf2f2f2 }),
+    red:       new THREE.MeshLambertMaterial({ color: 0xd62828 }),
+    grey:      new THREE.MeshLambertMaterial({ color: 0x8a8a8a }),
+    darkGlass: new THREE.MeshLambertMaterial({ color: 0x2c3e50 }),
+    black:     new THREE.MeshLambertMaterial({ color: 0x1a1a1a }),
+    headlight: new THREE.MeshBasicMaterial({ color: 0xffffcc }),
+    taillight: new THREE.MeshBasicMaterial({ color: 0xff3030 })
+  };
+
+  const CAR = { W: 1.9, H: 2.0, L: 4.2, bodyY: 1.4 };
+
+  function createNoseGeometry() {
+    const points = [];
+    const len = 2.9;
+    const r0 = CAR.W / 2;
+    const steps = 20;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const r = r0 * Math.pow(1 - t, 1.55) + 0.08 * t;
+      points.push(new THREE.Vector2(r, t * len));
+    }
+    points.push(new THREE.Vector2(0.03, len + 0.08));
+    points.push(new THREE.Vector2(0.0, len + 0.14));
+    const geo = new THREE.LatheGeometry(points, 18);
+    geo.rotateX(-Math.PI / 2);
+    return geo;
+  }
+
+  function buildTrainCar(isHead, noseDir, hasPantograph) {
+    const car = new THREE.Group();
+    const { W, H, L, bodyY } = CAR;
+
+    const body = new THREE.Mesh(new THREE.BoxGeometry(W, H, L), trainMats.white);
+    body.position.set(0, bodyY, 0);
+    body.castShadow = true;
+    car.add(body);
+
+    const windows = new THREE.Mesh(
+      new THREE.BoxGeometry(W + 0.02, 0.55, L - 0.8),
+      trainMats.darkGlass
+    );
+    windows.position.set(0, 1.95, 0);
+    car.add(windows);
+
+    const stripe = new THREE.Mesh(
+      new THREE.BoxGeometry(W + 0.03, 0.14, L + 0.02),
+      trainMats.red
+    );
+    stripe.position.set(0, 0.82, 0);
+    car.add(stripe);
+
+    const skirt = new THREE.Mesh(
+      new THREE.BoxGeometry(W + 0.05, 0.35, L + 0.02),
+      trainMats.grey
+    );
+    skirt.position.set(0, 0.35, 0);
+    car.add(skirt);
+
+    for (const bz of [-1.25, 1.25]) {
+      const bogie = new THREE.Mesh(
+        new THREE.BoxGeometry(W - 0.35, 0.32, 1.0),
+        trainMats.black
+      );
+      bogie.position.set(0, 0.2, bz);
+      car.add(bogie);
+    }
+
+    if (isHead) {
+      const nose = new THREE.Mesh(createNoseGeometry(), trainMats.white);
+      nose.castShadow = true;
+      const sign = noseDir;
+      nose.position.set(0, bodyY, sign * (L / 2));
+      if (sign === -1) nose.rotation.y = Math.PI;
+      car.add(nose);
+
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(CAR.W / 2 - 0.05, 0.06, 8, 22),
+        trainMats.red
+      );
+      ring.position.set(0, bodyY, sign * (L / 2 + 0.15));
+      car.add(ring);
+
+      const windshield = new THREE.Mesh(
+        new THREE.BoxGeometry(1.5, 0.8, 0.1),
+        trainMats.darkGlass
+      );
+      windshield.position.set(0, bodyY + 0.75, sign * (L / 2 + 0.75));
+      windshield.rotation.x = -0.35 * sign;
+      car.add(windshield);
+
+      for (const hx of [-0.45, 0.45]) {
+        const hl = new THREE.Mesh(
+          new THREE.BoxGeometry(0.28, 0.14, 0.08),
+          trainMats.headlight
+        );
+        hl.position.set(hx, bodyY - 0.45, sign * (L / 2 + 2.55));
+        car.add(hl);
+      }
+    } else {
+      for (const hx of [-0.45, 0.45]) {
+        const tl = new THREE.Mesh(
+          new THREE.BoxGeometry(0.22, 0.14, 0.08),
+          trainMats.taillight
+        );
+        tl.position.set(hx, bodyY - 0.3, -L / 2 - 0.03);
+        car.add(tl);
+      }
+    }
+
+    if (hasPantograph) {
+      const pantBase = new THREE.Mesh(
+        new THREE.BoxGeometry(0.8, 0.08, 0.8),
+        trainMats.black
+      );
+      pantBase.position.set(0, 2.45, -0.6);
+      car.add(pantBase);
+
+      const arm1 = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.5, 0.06), trainMats.black);
+      arm1.position.set(0, 2.72, -0.55);
+      arm1.rotation.x = 0.25;
+      car.add(arm1);
+
+      const arm2 = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.5, 0.06), trainMats.black);
+      arm2.position.set(0, 3.15, -0.65);
+      arm2.rotation.x = -0.25;
+      car.add(arm2);
+
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.06, 0.1), trainMats.black);
+      bar.position.set(0, 3.42, -0.7);
+      car.add(bar);
+    }
+
+    return car;
+  }
+
+  const trainCars = [];
+  const CAR_SPACING = CAR.L;
+
+  function buildTrain() {
+    const car0 = buildTrainCar(true, 1, false);
+    const car1 = buildTrainCar(false, 0, true);
+    const car2 = buildTrainCar(false, 0, false);
+    const car3 = buildTrainCar(false, 0, true);
+    const car4 = buildTrainCar(true, -1, false);
+    for (const c of [car0, car1, car2, car3, car4]) {
+      scene.add(c);
+      trainCars.push(c);
+    }
+  }
+
+  const _trainForward = new THREE.Vector3();
+  const _trainUp      = new THREE.Vector3();
+  const _trainRight   = new THREE.Vector3();
+  const _trainUpAdj   = new THREE.Vector3();
+  const _trainMat     = new THREE.Matrix4();
+
+  function updateTrain() {
+    for (let i = 0; i < trainCars.length; i++) {
+      const carDist = state.trainDist - i * CAR_SPACING;
+      const pos = getPathPos(carDist);
+
+      const ahead  = getPathPos(carDist + 0.6);
+      const behind = getPathPos(carDist - 0.6);
+      _trainForward.set(
+        ahead.x - behind.x,
+        ahead.y - behind.y,
+        ahead.z - behind.z
+      );
+      const flen = _trainForward.length() || 1;
+      _trainForward.divideScalar(flen);
+
+      const perpX = Math.cos(pos.angle);
+      const perpZ = -Math.sin(pos.angle);
+      const halfW = 0.7;
+      const hl = terrainMeshHeight(pos.x + perpX * halfW, pos.z + perpZ * halfW);
+      const hr = terrainMeshHeight(pos.x - perpX * halfW, pos.z - perpZ * halfW);
+      const roll = Math.atan2(hr - hl, 2 * halfW);
+
+      _trainUp.set(0, 1, 0);
+      _trainUp.applyAxisAngle(_trainForward, roll);
+
+      _trainRight.crossVectors(_trainUp, _trainForward).normalize();
+      _trainUpAdj.crossVectors(_trainForward, _trainRight).normalize();
+
+      _trainMat.makeBasis(_trainRight, _trainUpAdj, _trainForward);
+      trainCars[i].quaternion.setFromRotationMatrix(_trainMat);
+      trainCars[i].position.set(pos.x, pos.y, pos.z);
+    }
+  }
+
+  /* ================== СОСТОЯНИЕ ================== */
+  const state = {
+    trainDist: 0,
+    speed: 0,
+    speedTarget: (CFG.startLever / 10) * MAX_SPEED_MS,
+    paused: false,
+    nextForkDist: 100
+  };
+
+  /* ================== КАМЕРА ================== */
+  const camDir  = new THREE.Vector3(0, 0, 1);
+  const camPos  = new THREE.Vector3();
+  const camLook = new THREE.Vector3();
+
+  function snapCamera() {
+    const pos = getPathPos(0);
+    const dx = Math.sin(pos.angle);
+    const dz = Math.cos(pos.angle);
+    camDir.set(dx, 0, dz);
+    camPos.set(pos.x - dx * CFG.camBack, pos.y + CFG.camHeight, pos.z - dz * CFG.camBack);
+    camLook.set(pos.x + dx * CFG.camLookAhead, pos.y + 1.0, pos.z + dz * CFG.camLookAhead);
+    camera.position.copy(camPos);
+    camera.lookAt(camLook);
+  }
+
+  function updateCamera(dt) {
+    const pos = getPathPos(state.trainDist);
+    const dx = Math.sin(pos.angle);
+    const dz = Math.cos(pos.angle);
+
+    const kDir = 1 - Math.exp(-CFG.camLerpDir * dt);
+    camDir.x += (dx - camDir.x) * kDir;
+    camDir.z += (dz - camDir.z) * kDir;
+    const dlen = Math.hypot(camDir.x, camDir.z) || 1;
+    const cdx = camDir.x / dlen;
+    const cdz = camDir.z / dlen;
+
+    const kPos = 1 - Math.exp(-CFG.camLerpPos * dt);
+    camPos.x += ((pos.x - cdx * CFG.camBack) - camPos.x) * kPos;
+    camPos.y += ((pos.y + CFG.camHeight) - camPos.y) * kPos;
+    camPos.z += ((pos.z - cdz * CFG.camBack) - camPos.z) * kPos;
+
+    const kLook = 1 - Math.exp(-CFG.camLerpLook * dt);
+    camLook.x += ((pos.x + cdx * CFG.camLookAhead) - camLook.x) * kLook;
+    camLook.y += ((pos.y + 1.0) - camLook.y) * kLook;
+    camLook.z += ((pos.z + cdz * CFG.camLookAhead) - camLook.z) * kLook;
+
+    camera.position.copy(camPos);
+    camera.lookAt(camLook);
+  }
+
+  /* ================== ОБНОВЛЕНИЕ ================== */
+  function update(dt) {
+    if (state.paused) return;
+
+    state.speed += (state.speedTarget - state.speed) * Math.min(1, dt * 1.5);
+    state.trainDist += state.speed * dt;
+
+    ensurePathAhead(state.trainDist);
+    updateForks(state.trainDist);
+    updateChunks(state.trainDist);
+  }
+
+  /* ================== РЕНДЕР ================== */
+  function render() {
+    updateTrain();
+
+    const pos = getPathPos(state.trainDist);
+    sun.position.set(pos.x + 15, pos.y + 25, pos.z + 15);
+    sun.target.position.set(pos.x, pos.y, pos.z);
+    sun.target.updateMatrixWorld();
+
+    renderer.render(scene, camera);
+  }
+
+  /* ================== HUD ================== */
+  const elDist       = document.getElementById('dist');
+  const elForkInd    = document.getElementById('forkIndicator');
+  const elPause      = document.getElementById('pausebtn');
+  const elLever      = document.getElementById('speedlever');
+  const elLeverValue = document.getElementById('leverValue');
+  const elSpeedoNum  = document.getElementById('speedoNum');
+  const elSpeedoFill = document.getElementById('speedoFill');
+  const elFovValue   = document.getElementById('fovValue');
+
+  let lastDistShown = -1;
+
+  function updateHUD() {
+    const m = Math.floor(state.trainDist);
+    if (m !== lastDistShown) {
+      elDist.textContent = m;
+      lastDistShown = m;
+    }
+
+    let nextFork = null;
+    for (const f of forks) {
+      if (f.startDist > state.trainDist) {
+        if (!nextFork || f.startDist < nextFork.startDist) nextFork = f;
+      }
+    }
+    elForkInd.textContent = nextFork
+      ? (nextFork.choice === 1 ? 'ВЕТКА' : 'ПРЯМО')
+      : '—';
+
+    const kmh = Math.round(state.speed * 3.6);
+    elSpeedoNum.textContent = kmh;
+    elSpeedoFill.style.width = Math.min(100, (kmh / CFG.maxSpeedKmh) * 100) + '%';
+
+    elPause.textContent = state.paused ? 'ПРОДОЛЖИТЬ' : 'ПАУЗА';
+  }
+
+  /* ================== НАСТРОЙКИ: ТЕМЫ ================== */
+  const THEMES = {
+    blue:   { primary: '#003366', primaryDark: '#001a33', accent: '#ffe14a' },
+    red:    { primary: '#660000', primaryDark: '#330000', accent: '#ffcc00' },
+    green:  { primary: '#0a4a1a', primaryDark: '#052a0d', accent: '#ffff66' },
+    purple: { primary: '#4a0066', primaryDark: '#250033', accent: '#ffccff' }
+  };
+
+  function applyTheme(name) {
+    const t = THEMES[name] || THEMES.blue;
+    const root = document.documentElement.style;
+    root.setProperty('--c-primary', t.primary);
+    root.setProperty('--c-primary-dark', t.primaryDark);
+    root.setProperty('--c-accent', t.accent);
+  }
+
+  /* ================== НАСТРОЙКИ: FOV ================== */
+  const fovSlider = document.getElementById('fovSlider');
+
+  function applyFov() {
+    const fov = parseInt(fovSlider.value, 10);
+    camera.fov = fov;
+    camera.updateProjectionMatrix();
+    elFovValue.textContent = fov;
+  }
+  fovSlider.addEventListener('input', applyFov);
+
+  /* ================== ВВОД ================== */
+  function applyLever() {
+    const notch = parseInt(elLever.value, 10);
+    const kmh = (notch / 10) * CFG.maxSpeedKmh;
+    state.speedTarget = kmh / 3.6;
+    elLeverValue.textContent = notch;
+  }
+
+  function togglePause() {
+    state.paused = !state.paused;
+    updateHUD();
+  }
+
+  function restart() {
+    for (const [c, chunk] of chunks) {
+      chunkGroup.remove(chunk.group);
+      chunk.group.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+    }
+    chunks.clear();
+
+    while (forkVisualGroup.children.length > 0) {
+      forkVisualGroup.remove(forkVisualGroup.children[0]);
+    }
+    forks.length = 0;
+
+    state.trainDist = 0;
+    state.speed = 0;
+    state.paused = false;
+    state.nextForkDist = 100;
+
+    elLever.value = CFG.startLever;
+    applyLever();
+
+    initPath();
+    updateChunks(0);
+    snapCamera();
+    lastDistShown = -1;
+    updateHUD();
+  }
+
+  elLever.addEventListener('input', applyLever);
+  elPause.addEventListener('click', togglePause);
+  document.getElementById('restartbtn').addEventListener('click', restart);
+  document.getElementById('forkbtn').addEventListener('click', toggleNextFork);
+
+  // Settings
+  const settingsPanel = document.getElementById('settingsPanel');
+  document.getElementById('settingsbtn').addEventListener('click', () => {
+    settingsPanel.classList.toggle('open');
+  });
+
+  const themeBtns = document.querySelectorAll('.theme-btn');
+  themeBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      applyTheme(btn.dataset.theme);
+      themeBtns.forEach(b => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === ' ') {
+      e.preventDefault();
+      togglePause();
+    } else if (e.key === 'r' || e.key === 'R' || e.key === 'к' || e.key === 'К') {
+      restart();
+    }
+  });
+
+  /* ================== ЗАПУСК ================== */
+  let lastTs = 0;
+  function loop(ts) {
+    requestAnimationFrame(loop);
+    const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0);
+    lastTs = ts;
+
+    update(dt);
+    updateCamera(dt);
+    render();
+    updateHUD();
+  }
+
+  buildTrain();
+  initPath();
+  updateChunks(0);
+  snapCamera();
+  applyLever();
+  applyFov();
+  updateHUD();
+  requestAnimationFrame(loop);
+})();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"480c9d8468c44ad3bed3c74fbcc6d6f3","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
