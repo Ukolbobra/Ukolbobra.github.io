@@ -27,11 +27,25 @@ html, body { margin: 0 !important; padding: 0 !important; height: 100% !importan
 #info .title { background: #003366; color: #fff; padding: 2px 6px; font-weight: bold; font-size: 12px; }
 #info .body { padding: 6px 8px; line-height: 1.5; }
 
-#hotbar { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; gap: 2px; padding: 4px; background: #d4d0c8; border-top: 2px solid #fff; border-left: 2px solid #fff; border-right: 2px solid #808080; border-bottom: 2px solid #808080; pointer-events: none; z-index: 30; }
-.slot { width: 46px; height: 46px; position: relative; background: #8c8c8c; border-top: 2px solid #404040; border-left: 2px solid #404040; border-right: 2px solid #fff; border-bottom: 2px solid #fff; display: flex; align-items: center; justify-content: center; }
-.slot img { width: 34px; height: 34px; image-rendering: pixelated; }
-.slot .num { position: absolute; top: 1px; left: 3px; font-size: 10px; color: #fff; background: rgba(0,0,0,.55); padding: 0 2px; }
+/* ============ ПАЛОЧКИ ЗДОРОВЬЯ/ГОЛОДА ============ */
+#survivalHud { position: fixed; left: 50%; bottom: 74px; transform: translateX(-50%); width: 460px; max-width: 92vw; pointer-events: none; z-index: 30; display: none; }
+#survivalHud.on { display: block; }
+.bar-row { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.bar-label { width: 52px; font-size: 11px; color: #fff; text-shadow: 1px 1px 0 #000; }
+.bar-track { flex: 1; height: 12px; background: #3a3a3a; border-top: 2px solid #1a1a1a; border-left: 2px solid #1a1a1a; border-right: 2px solid #6a6a6a; border-bottom: 2px solid #6a6a6a; position: relative; }
+.bar-fill { height: 100%; transition: width 0.15s; }
+#healthFill { background: linear-gradient(to right, #c33, #e44); width: 100%; }
+#hungerFill { background: linear-gradient(to right, #c84, #ea5); width: 100%; }
+.bar-val { width: 34px; font-size: 11px; color: #fff; text-shadow: 1px 1px 0 #000; text-align: right; }
+
+/* ============ ХОТБАР ============ */
+#hotbar { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; gap: 2px; padding: 4px; background: #d4d0c8; border-top: 2px solid #fff; border-left: 2px solid #fff; border-right: 2px solid #808080; border-bottom: 2px solid #808080; pointer-events: auto; z-index: 30; }
+.slot { width: 46px; height: 46px; position: relative; background: #8c8c8c; border-top: 2px solid #404040; border-left: 2px solid #404040; border-right: 2px solid #fff; border-bottom: 2px solid #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.slot img { width: 34px; height: 34px; image-rendering: pixelated; pointer-events: none; }
+.slot .num { position: absolute; top: 1px; left: 3px; font-size: 10px; color: #fff; background: rgba(0,0,0,.55); padding: 0 2px; pointer-events: none; }
+.slot .count { position: absolute; bottom: 1px; right: 3px; font-size: 11px; color: #fff; background: rgba(0,0,0,.55); padding: 0 2px; pointer-events: none; }
 .slot.active { outline: 2px solid #003366; outline-offset: -3px; background: #a0a0a0; }
+.slot.empty { background: #6c6c6c; }
 
 /* ============ МЕНЮ ============ */
 .menu-screen { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; padding-top: 10vh; background: rgba(0, 0, 0, 0.72); pointer-events: auto; }
@@ -46,11 +60,14 @@ html, body { margin: 0 !important; padding: 0 !important; height: 100% !importan
 .mc-btn:active { border-color: #3f3f3f #a8a8a8 #a8a8a8 #3f3f3f; }
 .mc-btn.small { width: 280px; font-size: 16px; padding: 10px 16px; }
 .menu-footer { position: absolute; bottom: 12px; left: 14px; right: 14px; font-size: 12px; color: #bbbbbb; display: flex; justify-content: space-between; pointer-events: none; user-select: none; }
-.options-panel { width: 540px; max-width: 92vw; display: flex; flex-direction: column; gap: 14px; margin-bottom: 22px; }
+.options-panel { width: 560px; max-width: 92vw; display: flex; flex-direction: column; gap: 12px; margin-bottom: 22px; max-height: 70vh; overflow-y: auto; padding-right: 6px; }
 .opt-row { display: flex; align-items: center; gap: 14px; color: #fff; font-size: 16px; }
 .opt-row label { width: 170px; text-align: right; color: #fff; }
 .opt-row .val { width: 60px; text-align: left; color: #ffff00; font-size: 16px; }
 .opt-divider { height: 2px; background: #444; margin: 4px 0; border-bottom: 1px solid #222; }
+.opt-btn-group { display: flex; gap: 4px; }
+.opt-btn-group button { background: #727272 !important; color: #fff !important; border: 2px solid !important; border-color: #a8a8a8 #3f3f3f #3f3f3f #a8a8a8 !important; padding: 4px 10px !important; font-size: 13px !important; cursor: pointer; min-width: 90px; }
+.opt-btn-group button.on { background: #4a7a3a !important; color: #ffff00 !important; }
 
 /* ============ ПИКСЕЛЬНЫЕ ИНПУТЫ ============ */
 .pixel-range { -webkit-appearance: none !important; appearance: none !important; flex: 1; height: 20px !important; background: transparent !important; border: none !important; padding: 0 !important; margin: 0 !important; cursor: pointer; outline: none; font-size: 0; }
@@ -69,6 +86,36 @@ html, body { margin: 0 !important; padding: 0 !important; height: 100% !importan
 /* ============ БАННЕР ОШИБКИ POINTER LOCK ============ */
 #lockError { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 100; max-width: 560px; background: #d4d0c8; color: #000; border-top: 2px solid #fff; border-left: 2px solid #fff; border-right: 2px solid #808080; border-bottom: 2px solid #808080; padding: 10px 14px; font-size: 12px; line-height: 1.5; text-align: center; }
 #lockError small { color: #444; }
+
+/* ============ ИНВЕНТАРЬ ============ */
+#inventoryScreen { position: fixed; inset: 0; z-index: 55; background: rgba(0,0,0,0.78); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+#inventoryScreen.hidden { display: none; }
+.inv-title { color: #fff; font-size: 24px; letter-spacing: 4px; filter: drop-shadow(2px 2px 0 #000); }
+.inv-panel { background: #c6c6c6; padding: 10px; border-top: 2px solid #fff; border-left: 2px solid #fff; border-right: 2px solid #808080; border-bottom: 2px solid #808080; }
+.inv-grid { display: grid; grid-template-columns: repeat(9, 44px); gap: 2px; }
+.inv-grid .slot { width: 44px; height: 44px; }
+.inv-grid .slot img { width: 32px; height: 32px; }
+.inv-separator { height: 8px; }
+.inv-hint { color: #aaa; font-size: 12px; }
+
+/* ============ TOASTS / АЧИВКИ ============ */
+#toasts { position: fixed; top: 20px; right: 20px; z-index: 95; pointer-events: none; display: flex; flex-direction: column; gap: 8px; }
+.toast { background: #d4d0c8; color: #000; padding: 10px 14px; border-top: 2px solid #fff; border-left: 2px solid #fff; border-right: 2px solid #808080; border-bottom: 2px solid #808080; min-width: 260px; max-width: 340px; font-size: 13px; animation: toastIn 0.3s ease-out; }
+.toast .title { font-weight: bold; color: #003366; margin-bottom: 3px; font-size: 13px; }
+.toast .desc { color: #333; font-size: 12px; }
+@keyframes toastIn { from { transform: translateX(360px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+.toast.out { animation: toastOut 0.3s ease-in forwards; }
+@keyframes toastOut { to { transform: translateX(360px); opacity: 0; } }
+
+/* ============ ЧАТ / КОМАНДЫ ============ */
+#chatBox { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); z-index: 70; width: 620px; max-width: 92vw; pointer-events: auto; }
+#chatBox.hidden { display: none; }
+#chatLog { background: rgba(0,0,0,0.65); color: #fff; font-size: 13px; padding: 8px 12px; margin-bottom: 6px; max-height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+#chatLog .line { white-space: pre-wrap; word-break: break-word; }
+#chatLog .line.err { color: #ff8080; }
+#chatLog .line.ok { color: #a0ffa0; }
+#chatLog .line.sys { color: #a0c0ff; }
+#chatInput { width: 100%; padding: 8px 12px; font-size: 14px; background: #fff; color: #000; border: 2px solid #003366; box-sizing: border-box; }
 
 /* ============ МОБИЛЬНЫЕ КОНТРОЛЫ ============ */
 #mobileControls { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
@@ -122,6 +169,7 @@ html, body { margin: 0 !important; padding: 0 !important; height: 100% !importan
 #topLeftMobile {
   position: fixed; top: 16px; left: 16px;
   pointer-events: auto; z-index: 60;
+  display: flex; flex-direction: column; gap: 8px;
 }
 
 /* Мобильные адаптации */
@@ -135,6 +183,7 @@ body.mobile #hotbar .slot { width: 36px; height: 36px; }
 body.mobile #hotbar .slot img { width: 26px; height: 26px; }
 body.mobile #hotbar .slot .num { font-size: 9px; }
 body.mobile #hotbar .slot.active { outline-width: 2px; }
+body.mobile #survivalHud { bottom: auto; top: 62px; }
 
 /* ============ ПРЕДУПРЕЖДЕНИЕ О ПОРТРЕТЕ ============ */
 #portraitWarning {
@@ -149,10 +198,7 @@ body.mobile #hotbar .slot.active { outline-width: 2px; }
   opacity: 1;
   transition: opacity 1.5s ease;
 }
-#portraitWarning.fading {
-  opacity: 0;
-  pointer-events: none;
-}
+#portraitWarning.fading { opacity: 0; pointer-events: none; }
 #portraitWarning.hidden { display: none; }
 #portraitWarning .icon { font-size: 80px; margin-bottom: 20px; animation: rot 2s ease-in-out infinite; }
 @keyframes rot { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(90deg); } }
@@ -172,8 +218,15 @@ body.mobile #hotbar .slot.active { outline-width: 2px; }
         <div>FPS: <span id="fpsVal">0</span></div>
         <div>XYZ: <span id="posVal">—</span></div>
         <div>Блок: <span id="blockVal">—</span></div>
+        <div>Режим: <span id="modeVal">—</span></div>
       </div>
     </div>
+  </div>
+
+  <!-- ПАЛОЧКИ ВЫЖИВАНИЯ -->
+  <div id="survivalHud">
+    <div class="bar-row"><span class="bar-label">HP</span><div class="bar-track"><div class="bar-fill" id="healthFill"></div></div><span class="bar-val" id="healthVal">20</span></div>
+    <div class="bar-row"><span class="bar-label">Еда</span><div class="bar-track"><div class="bar-fill" id="hungerFill"></div></div><span class="bar-val" id="hungerVal">20</span></div>
   </div>
 
   <!-- ГЛАВНОЕ МЕНЮ -->
@@ -188,7 +241,7 @@ body.mobile #hotbar .slot.active { outline-width: 2px; }
       <div class="mc-btn" id="btnQuit">Quit Game</div>
     </div>
     <div class="menu-footer">
-      <span>MichaelCraft 1.0</span>
+      <span>MichaelCraft 2.0</span>
       <span>Browser Edition</span>
     </div>
   </div>
@@ -201,6 +254,17 @@ body.mobile #hotbar .slot.active { outline-width: 2px; }
       <div class="opt-row"><label>Sensitivity</label><input type="range" class="pixel-range" id="optSens" min="0.2" max="3" step="0.1" value="1"><span class="val" id="optSensVal">1.0</span></div>
       <div class="opt-row"><label>Render Distance</label><input type="range" class="pixel-range" id="optRender" min="2" max="8" step="1" value="8"><span class="val" id="optRenderVal">8</span></div>
       <div class="opt-row"><label>Master Volume</label><input type="range" class="pixel-range" id="optVol" min="0" max="100" step="5" value="80"><span class="val" id="optVolVal">80%</span></div>
+      <div class="opt-divider"></div>
+      <div class="opt-row"><label>Game Mode</label><div class="opt-btn-group" id="optGameMode">
+        <button data-v="creative">Creative</button><button data-v="survival">Survival</button>
+      </div><span class="val"></span></div>
+      <div class="opt-row"><label>Difficulty</label><div class="opt-btn-group" id="optDifficulty">
+        <button data-v="peaceful">Peaceful</button><button data-v="normal">Normal</button>
+        <button data-v="hard">Hard</button><button data-v="hardcore">Hardcore</button>
+      </div><span class="val"></span></div>
+      <div class="opt-row"><label>Texture Pack</label><div class="opt-btn-group" id="optTexturePack">
+        <button data-v="classic">Classic</button><button data-v="vibrant">Vibrant</button><button data-v="dark">Dark</button>
+      </div><span class="val"></span></div>
       <div class="opt-divider"></div>
       <div class="opt-row"><label>Invert Y</label><input type="checkbox" class="pixel-check" id="optInvertY"><span class="val"></span></div>
       <div class="opt-row"><label>Fullscreen</label><input type="checkbox" class="pixel-check" id="optFullscreen"><span class="val"></span></div>
@@ -218,18 +282,40 @@ body.mobile #hotbar .slot.active { outline-width: 2px; }
     </div>
   </div>
 
+  <!-- ИНВЕНТАРЬ -->
+  <div id="inventoryScreen" class="hidden">
+    <div class="inv-title">Inventory</div>
+    <div class="inv-panel">
+      <div class="inv-grid" id="invMainGrid"></div>
+      <div class="inv-separator"></div>
+      <div class="inv-grid" id="invHotbarGrid"></div>
+    </div>
+    <div class="inv-hint">Клик — выбрать слот. E или Esc — закрыть. В выживании блоки расходуются.</div>
+  </div>
+
+  <!-- ЧАТ / КОМАНДЫ -->
+  <div id="chatBox" class="hidden">
+    <div id="chatLog"></div>
+    <input id="chatInput" type="text" placeholder="Введите команду (/help для списка)...">
+  </div>
+
   <!-- МОБИЛЬНЫЕ КОНТРОЛЫ -->
   <div id="mobileControls" class="hidden">
     <div id="joystickBase"><div id="joystickKnob"></div></div>
     <div id="rightButtons">
       <div class="mob-btn" id="btnSprint">»</div>
+      <div class="mob-btn" id="btnMine">⛏</div>
       <div class="mob-btn" id="btnPlace">■</div>
       <div class="mob-btn" id="btnJump">▲</div>
     </div>
     <div id="topLeftMobile">
       <div class="mob-btn small" id="btnMobileMenu">☰</div>
+      <div class="mob-btn small" id="btnMobileInv">▣</div>
     </div>
   </div>
+
+  <!-- TOASTS -->
+  <div id="toasts"></div>
 
   <!-- ПРЕДУПРЕЖДЕНИЕ О ПОРТРЕТЕ -->
   <div id="portraitWarning" class="hidden">
@@ -298,13 +384,20 @@ const WORLD = CHUNK * WORLD_CHUNKS;
 const SEED = 1337;
 
 const AIR = 0, GRASS = 1, DIRT = 2, STONE = 3, LOG = 4, LEAVES = 5,
-      PLANKS = 6, SAND = 7, COBBLE = 8, BRICK = 9, GLASS = 10, BEDROCK = 11;
+      PLANKS = 6, SAND = 7, COBBLE = 8, BRICK = 9, GLASS = 10, BEDROCK = 11,
+      COAL_ORE = 12, IRON_ORE = 13, GOLD_ORE = 14, DIAMOND_ORE = 15;
 
 /* =========================================================
    ХЕШ / ШУМ
    ========================================================= */
 function hash2(x, y, s) {
   let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(s, 1442695041);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
+}
+function hash3(x, y, z, s) {
+  let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 1274126177) ^ Math.imul(s, 1442695041);
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   h ^= h >>> 16;
   return (h >>> 0) / 4294967296;
@@ -328,9 +421,9 @@ function terrainHeight(wx, wz) {
 }
 
 /* =========================================================
-   АТЛАС ТЕКСТУР
+   АТЛАС ТЕКСТУР (расширен до 5×5 = 25 тайлов)
    ========================================================= */
-const TILE = 16, ATLAS_N = 4;
+const TILE = 16, ATLAS_N = 5;
 const atlasCanvas = document.createElement('canvas');
 atlasCanvas.width = atlasCanvas.height = TILE * ATLAS_N;
 const actx = atlasCanvas.getContext('2d');
@@ -349,50 +442,79 @@ function drawTile(ti, fn) {
       if (col) { actx.fillStyle = col; actx.fillRect(ox + x, oy + y, 1, 1); }
     }
 }
+function drawOreTile(ti, color, seed) {
+  drawTile(ti, (x, y) => {
+    const h = hash2(x, y, seed);
+    if (h > 0.76) return vary(color, 35, hash2(x, y, seed + 1));
+    return vary([128, 128, 128], 18, hash2(x, y, 404));
+  });
+}
 
-drawTile(0, (x, y) => vary([94, 168, 50], 25, hash2(x, y, 101)));
-drawTile(1, (x, y) => {
-  const gh = 3 + Math.floor(hash2(x, 0, 202) * 3);
-  if (y < gh) return vary([94, 168, 50], 25, hash2(x, y, 101));
-  return vary([139, 90, 43], 22, hash2(x, y, 303));
-});
-drawTile(2, (x, y) => vary([139, 90, 43], 22, hash2(x, y, 303)));
-drawTile(3, (x, y) => vary([128, 128, 128], 18, hash2(x, y, 404)));
-drawTile(4, (x, y) => {
-  const d = Math.sqrt((x - 7.5) ** 2 + (y - 7.5) ** 2);
-  const ring = Math.sin(d * 1.6) * 0.5 + 0.5;
-  return vary([176, 140, 79], 28, ring * 0.5 + hash2(x, y, 505) * 0.5);
-});
-drawTile(5, (x, y) => {
-  const stripe = (x % 3 === 0) ? 0.35 : 0.55 + hash2(x, y, 606) * 0.3;
-  return vary([107, 79, 42], 25, stripe);
-});
-drawTile(6, (x, y) => vary([45, 107, 31], 30, hash2(x, y, 707)));
-drawTile(7, (x, y) => {
-  const line = (y % 4 === 0) ? 0.3 : 0.55 + hash2(x, y, 808) * 0.25;
-  return vary([176, 136, 80], 22, line);
-});
-drawTile(8, (x, y) => vary([224, 208, 144], 18, hash2(x, y, 909)));
-drawTile(9, (x, y) => {
-  const cell = hash2(Math.floor(x / 4), Math.floor(y / 4), 1010);
-  const edge = (x % 4 === 0 || y % 4 === 0) ? 0.3 : 0.65;
-  return vary([122, 122, 122], 30, edge * 0.5 + cell * 0.5);
-});
-drawTile(10, (x, y) => {
-  const row = Math.floor(y / 4);
-  const offset = (row % 2) * 4;
-  const bx = (x + offset) % 8;
-  const by = y % 4;
-  if (bx === 0 || by === 0) return vary([180, 170, 160], 15, hash2(x, y, 1111));
-  return vary([160, 72, 56], 20, hash2(x, y, 1212));
-});
-drawTile(11, (x, y) => {
-  const edge = (x === 0 || x === 15 || y === 0 || y === 15);
-  if (edge) return 'rgba(210,235,255,0.95)';
-  const shine = ((x + y) % 12 === 0) ? 0.75 : 0.28;
-  return 'rgba(200,230,255,' + shine + ')';
-});
-drawTile(12, (x, y) => vary([64, 64, 64], 25, hash2(x, y, 1313)));
+/* Текстурпаки — переопределяют базовые цвета */
+const TEXTURE_PACKS = {
+  classic: { grass:[94,168,50], dirt:[139,90,43], stone:[128,128,128], sand:[224,208,144],
+             wood:[176,140,79], plank:[176,136,80], leaves:[45,107,31],
+             coal:[40,40,40], iron:[200,180,160], gold:[230,210,80], diamond:[120,220,220] },
+  vibrant: { grass:[120,220,60], dirt:[160,100,50], stone:[140,140,150], sand:[240,220,150],
+             wood:[200,160,90], plank:[200,150,90], leaves:[60,140,40],
+             coal:[20,20,20], iron:[220,200,180], gold:[255,240,60], diamond:[100,255,255] },
+  dark:    { grass:[60,100,40], dirt:[80,60,30], stone:[80,80,90], sand:[140,130,90],
+             wood:[120,90,50], plank:[120,100,60], leaves:[30,70,20],
+             coal:[10,10,10], iron:[140,120,110], gold:[180,160,40], diamond:[60,140,140] },
+};
+
+function drawAllTiles(pack) {
+  const P = pack;
+  drawTile(0, (x, y) => vary(P.grass, 25, hash2(x, y, 101)));
+  drawTile(1, (x, y) => {
+    const gh = 3 + Math.floor(hash2(x, 0, 202) * 3);
+    if (y < gh) return vary(P.grass, 25, hash2(x, y, 101));
+    return vary(P.dirt, 22, hash2(x, y, 303));
+  });
+  drawTile(2, (x, y) => vary(P.dirt, 22, hash2(x, y, 303)));
+  drawTile(3, (x, y) => vary(P.stone, 18, hash2(x, y, 404)));
+  drawTile(4, (x, y) => {
+    const d = Math.sqrt((x - 7.5) ** 2 + (y - 7.5) ** 2);
+    const ring = Math.sin(d * 1.6) * 0.5 + 0.5;
+    return vary(P.wood, 28, ring * 0.5 + hash2(x, y, 505) * 0.5);
+  });
+  drawTile(5, (x, y) => {
+    const stripe = (x % 3 === 0) ? 0.35 : 0.55 + hash2(x, y, 606) * 0.3;
+    return vary(P.wood, 25, stripe);
+  });
+  drawTile(6, (x, y) => vary(P.leaves, 30, hash2(x, y, 707)));
+  drawTile(7, (x, y) => {
+    const line = (y % 4 === 0) ? 0.3 : 0.55 + hash2(x, y, 808) * 0.25;
+    return vary(P.plank, 22, line);
+  });
+  drawTile(8, (x, y) => vary(P.sand, 18, hash2(x, y, 909)));
+  drawTile(9, (x, y) => {
+    const cell = hash2(Math.floor(x / 4), Math.floor(y / 4), 1010);
+    const edge = (x % 4 === 0 || y % 4 === 0) ? 0.3 : 0.65;
+    return vary([122, 122, 122], 30, edge * 0.5 + cell * 0.5);
+  });
+  drawTile(10, (x, y) => {
+    const row = Math.floor(y / 4);
+    const offset = (row % 2) * 4;
+    const bx = (x + offset) % 8;
+    const by = y % 4;
+    if (bx === 0 || by === 0) return vary([180, 170, 160], 15, hash2(x, y, 1111));
+    return vary([160, 72, 56], 20, hash2(x, y, 1212));
+  });
+  drawTile(11, (x, y) => {
+    const edge = (x === 0 || x === 15 || y === 0 || y === 15);
+    if (edge) return 'rgba(210,235,255,0.95)';
+    const shine = ((x + y) % 12 === 0) ? 0.75 : 0.28;
+    return 'rgba(200,230,255,' + shine + ')';
+  });
+  drawTile(12, (x, y) => vary([64, 64, 64], 25, hash2(x, y, 1313)));
+  drawOreTile(13, P.coal, 2020);
+  drawOreTile(14, P.iron, 2121);
+  drawOreTile(15, P.gold, 2222);
+  drawOreTile(16, P.diamond, 2323);
+}
+
+drawAllTiles(TEXTURE_PACKS.classic);
 
 const atlasTex = new THREE.CanvasTexture(atlasCanvas);
 atlasTex.colorSpace = THREE.SRGBColorSpace;
@@ -406,19 +528,35 @@ atlasTex.needsUpdate = true;
    БЛОКИ
    ========================================================= */
 const BLOCKS = {
-  [GRASS]:   { name: 'Трава',    top: 0,  side: 1,  bottom: 2 },
-  [DIRT]:    { name: 'Земля',    top: 2,  side: 2,  bottom: 2 },
-  [STONE]:   { name: 'Камень',   top: 3,  side: 3,  bottom: 3 },
-  [LOG]:     { name: 'Бревно',   top: 4,  side: 5,  bottom: 4 },
-  [LEAVES]:  { name: 'Листва',   top: 6,  side: 6,  bottom: 6 },
-  [PLANKS]:  { name: 'Доски',    top: 7,  side: 7,  bottom: 7 },
-  [SAND]:    { name: 'Песок',    top: 8,  side: 8,  bottom: 8 },
-  [COBBLE]:  { name: 'Булыжник', top: 9,  side: 9,  bottom: 9 },
-  [BRICK]:   { name: 'Кирпич',   top: 10, side: 10, bottom: 10 },
-  [GLASS]:   { name: 'Стекло',   top: 11, side: 11, bottom: 11, transparent: true },
-  [BEDROCK]: { name: 'Бедрок',   top: 12, side: 12, bottom: 12 },
+  [GRASS]:       { name: 'Трава',           top: 0,  side: 1,  bottom: 2,  hardness: 0.6 },
+  [DIRT]:        { name: 'Земля',           top: 2,  side: 2,  bottom: 2,  hardness: 0.6 },
+  [STONE]:       { name: 'Камень',          top: 3,  side: 3,  bottom: 3,  hardness: 1.5 },
+  [LOG]:         { name: 'Бревно',          top: 4,  side: 5,  bottom: 4,  hardness: 1.2 },
+  [LEAVES]:      { name: 'Листва',          top: 6,  side: 6,  bottom: 6,  hardness: 0.2 },
+  [PLANKS]:      { name: 'Доски',           top: 7,  side: 7,  bottom: 7,  hardness: 1.0 },
+  [SAND]:        { name: 'Песок',           top: 8,  side: 8,  bottom: 8,  hardness: 0.5 },
+  [COBBLE]:      { name: 'Булыжник',        top: 9,  side: 9,  bottom: 9,  hardness: 1.5 },
+  [BRICK]:       { name: 'Кирпич',          top: 10, side: 10, bottom: 10, hardness: 1.8 },
+  [GLASS]:       { name: 'Стекло',          top: 11, side: 11, bottom: 11, hardness: 0.3, transparent: true },
+  [BEDROCK]:     { name: 'Бедрок',          top: 12, side: 12, bottom: 12, hardness: 999 },
+  [COAL_ORE]:    { name: 'Угольная руда',   top: 13, side: 13, bottom: 13, hardness: 2.0 },
+  [IRON_ORE]:    { name: 'Железная руда',   top: 14, side: 14, bottom: 14, hardness: 2.5 },
+  [GOLD_ORE]:    { name: 'Золотая руда',    top: 15, side: 15, bottom: 15, hardness: 3.0 },
+  [DIAMOND_ORE]: { name: 'Алмазная руда',   top: 16, side: 16, bottom: 16, hardness: 4.0 },
 };
-const HOTBAR = [GRASS, DIRT, STONE, LOG, PLANKS, COBBLE, BRICK, GLASS, SAND];
+
+/* ID блоков по именам — для /give */
+const BLOCK_BY_NAME = {};
+for (const id in BLOCKS) BLOCK_BY_NAME[BLOCKS[id].name.toLowerCase().replace(/\s+/g,'_')] = +id;
+Object.assign(BLOCK_BY_NAME, {
+  grass: GRASS, dirt: DIRT, stone: STONE, log: LOG, leaves: LEAVES,
+  planks: PLANKS, sand: SAND, cobble: COBBLE, brick: BRICK, glass: GLASS,
+  bedrock: BEDROCK, coal_ore: COAL_ORE, iron_ore: IRON_ORE,
+  gold_ore: GOLD_ORE, diamond_ore: DIAMOND_ORE,
+});
+
+/* Палитра для креативного хотбара */
+const CREATIVE_HOTBAR = [GRASS, DIRT, STONE, LOG, PLANKS, COBBLE, BRICK, GLASS, SAND];
 
 /* =========================================================
    ЧАНКИ
@@ -450,8 +588,28 @@ function setBlock(wx, wy, wz, b) {
 }
 
 /* =========================================================
-   ГЕНЕРАЦИЯ
+   ГЕНЕРАЦИЯ (с рудами)
    ========================================================= */
+function oreAt(wx, y, wz) {
+  // Грубые «жилы»: ячейка 6×6×6, центр-случайный, радиус 2.2
+  const cs = 6;
+  const cx = Math.floor(wx / cs), cy = Math.floor(y / cs), cz = Math.floor(wz / cs);
+  const ox = hash3(cx, cy, cz, 4000) * cs;
+  const oy = hash3(cx, cy, cz, 4001) * cs;
+  const oz = hash3(cx, cy, cz, 4002) * cs;
+  const dx = wx - (cx * cs + ox);
+  const dy = y   - (cy * cs + oy);
+  const dz = wz - (cz * cs + oz);
+  if (dx * dx + dy * dy + dz * dz < 5.0) {
+    const r = hash3(cx, cy, cz, 4003);
+    if (y < 12 && r > 0.75) return DIAMOND_ORE;
+    if (y < 22 && r > 0.55) return GOLD_ORE;
+    if (y < 38 && r > 0.35) return IRON_ORE;
+    if (r > 0.15)            return COAL_ORE;
+  }
+  return 0;
+}
+
 function generateWorld() {
   for (let cx = 0; cx < WORLD_CHUNKS; cx++)
     for (let cz = 0; cz < WORLD_CHUNKS; cz++) {
@@ -463,7 +621,10 @@ function generateWorld() {
           for (let y = 0; y < HEIGHT; y++) {
             let b = AIR;
             if (y === 0) b = BEDROCK;
-            else if (y < h - 4) b = STONE;
+            else if (y < h - 4) {
+              const ore = oreAt(wx, y, wz);
+              b = ore || STONE;
+            }
             else if (y < h - 1) b = DIRT;
             else if (y === h - 1) b = (h < 26 ? SAND : GRASS);
             chunk[idx(x, y, z)] = b;
@@ -616,7 +777,13 @@ scene.add(highlight);
 /* =========================================================
    НАСТРОЙКИ
    ========================================================= */
-const settings = { fov: 72, sensitivity: 1.0, renderDistance: 8, volume: 80, invertY: false, fullscreen: false };
+const settings = {
+  fov: 72, sensitivity: 1.0, renderDistance: 8, volume: 80,
+  invertY: false, fullscreen: false,
+  gameMode: 'survival',      // 'creative' | 'survival'
+  difficulty: 'normal',      // 'peaceful' | 'normal' | 'hard' | 'hardcore'
+  texturePack: 'classic',
+};
 
 function applyFov() { camera.fov = settings.fov; camera.updateProjectionMatrix(); }
 function applyRenderDistance() {
@@ -625,6 +792,13 @@ function applyRenderDistance() {
   scene.fog.far = d;
   camera.far = d + 50;
   camera.updateProjectionMatrix();
+}
+function applyTexturePack() {
+  drawAllTiles(TEXTURE_PACKS[settings.texturePack] || TEXTURE_PACKS.classic);
+  atlasTex.needsUpdate = true;
+  tileCache.clear();
+  refreshHotbar();
+  refreshInventoryUI();
 }
 applyFov();
 applyRenderDistance();
@@ -637,7 +811,10 @@ const player = {
   vel: new THREE.Vector3(),
   yaw: 0, pitch: 0,
   onGround: false,
-  width: 0.6, height: 1.8, eye: 1.62
+  width: 0.6, height: 1.8, eye: 1.62,
+  health: 20, hunger: 20,
+  regenTimer: 0, hungerTimer: 0,
+  dead: false,
 };
 let selectedBlock = GRASS;
 let targetBlock = null;
@@ -645,7 +822,63 @@ let targetBlock = null;
 /* =========================================================
    ВИРТУАЛЬНЫЕ ВХОДЫ (мобильные)
    ========================================================= */
-const virtual = { mx: 0, mz: 0, jump: false, sprint: false };
+const virtual = { mx: 0, mz: 0, jump: false, sprint: false, mine: false };
+
+/* =========================================================
+   ИНВЕНТАРЬ
+   ========================================================= */
+const INV_SIZE = 36;
+const inventory = {
+  slots: new Array(INV_SIZE).fill(null),   // 0-26 main, 27-35 hotbar
+  selected: 0,                              // 0-8
+};
+
+function hotbarSlotIndex(i) { return 27 + i; }
+
+function getSelectedSlot() { return inventory.slots[hotbarSlotIndex(inventory.selected)]; }
+function getSelectedBlock() {
+  if (settings.gameMode === 'creative') return CREATIVE_HOTBAR[inventory.selected] ?? GRASS;
+  const s = getSelectedSlot();
+  return s ? s.block : null;
+}
+
+function addToInventory(block, count = 1) {
+  if (settings.gameMode === 'creative') return true;
+  // Существующий стек
+  for (let i = 0; i < INV_SIZE; i++) {
+    const s = inventory.slots[i];
+    if (s && s.block === block && s.count < 64) {
+      const space = 64 - s.count;
+      const add = Math.min(space, count);
+      s.count += add;
+      count -= add;
+      if (count <= 0) { refreshHotbar(); refreshInventoryUI(); return true; }
+    }
+  }
+  // Пустой слот
+  for (let i = 0; i < INV_SIZE; i++) {
+    if (!inventory.slots[i]) {
+      const add = Math.min(64, count);
+      inventory.slots[i] = { block, count: add };
+      count -= add;
+      if (count <= 0) { refreshHotbar(); refreshInventoryUI(); return true; }
+    }
+  }
+  refreshHotbar(); refreshInventoryUI();
+  return false;
+}
+
+function consumeSelectedBlock() {
+  if (settings.gameMode === 'creative') return true;
+  const i = hotbarSlotIndex(inventory.selected);
+  const s = inventory.slots[i];
+  if (!s) return false;
+  s.count--;
+  if (s.count <= 0) inventory.slots[i] = null;
+  refreshHotbar();
+  refreshInventoryUI();
+  return true;
+}
 
 /* =========================================================
    ГЕНЕРАЦИЯ МИРА + СПАВН
@@ -688,45 +921,118 @@ function moveWithCollision(dt) {
   p.z += dz;
   if (collidesAt(p.x, p.y, p.z, w, h)) { p.z -= dz; player.vel.z = 0; }
   const dy = player.vel.y * dt;
+  const wasOnGround = player.onGround;
   p.y += dy;
   if (collidesAt(p.x, p.y, p.z, w, h)) {
-    if (player.vel.y <= 0) { p.y = Math.floor(p.y) + 1; player.onGround = true; }
-    else { p.y -= dy; }
+    if (player.vel.y <= 0) {
+      p.y = Math.floor(p.y) + 1;
+      // Проверим, не влезли ли мы в потолок при подъёме
+      if (collidesAt(p.x, p.y, p.z, w, h)) p.y -= dy;
+      player.onGround = true;
+    } else { p.y -= dy; }
     player.vel.y = 0;
   } else {
     player.onGround = false;
   }
-  if (p.y < -10) {
-    p.set(spawnX + 0.5, spawnY + 1, spawnZ + 0.5);
-    player.vel.set(0, 0, 0);
+  // Урон от падения
+  if (wasOnGround === false && player.onGround) {
+    // упал
   }
+  if (p.y < -10) respawn();
+}
+
+/* =========================================================
+   ВЫЖИВАНИЕ: HP, ГОЛОД, УРОН
+   ========================================================= */
+function damagePlayer(amount, cause) {
+  if (settings.gameMode !== 'survival') return;
+  if (settings.difficulty === 'peaceful') return;
+  if (player.dead) return;
+  if (settings.difficulty === 'hard' || settings.difficulty === 'hardcore') amount *= 2;
+  player.health = Math.max(0, player.health - amount);
+  refreshSurvivalHud();
+  if (player.health <= 0) onPlayerDeath(cause);
+}
+
+function onPlayerDeath(cause) {
+  player.dead = true;
+  addChatLine('☠ Вы погибли (' + (cause || 'смерть') + ')', 'err');
+  if (settings.difficulty === 'hardcore') {
+    toast('Hardcore!', 'Мир будет сброшен. Нажмите OK и начните заново.');
+    // Сброс мира
+    setTimeout(() => {
+      player.health = 20; player.hunger = 20; player.dead = false;
+      // Просто респавн + очистка инвентаря
+      inventory.slots.fill(null);
+      refreshHotbar(); refreshInventoryUI();
+      respawn();
+      addChatLine('Hardcore: инвентарь очищен.', 'sys');
+    }, 500);
+  } else {
+    setTimeout(() => {
+      player.health = 20; player.hunger = 20; player.dead = false;
+      respawn();
+    }, 800);
+  }
+}
+
+function respawn() {
+  player.pos.set(spawnX + 0.5, spawnY + 1, spawnZ + 0.5);
+  player.vel.set(0, 0, 0);
+}
+
+function refreshSurvivalHud() {
+  const hud = document.getElementById('survivalHud');
+  const on = settings.gameMode === 'survival';
+  hud.classList.toggle('on', on);
+  if (!on) return;
+  document.getElementById('healthFill').style.width = (player.health / 20 * 100) + '%';
+  document.getElementById('healthVal').textContent = Math.round(player.health);
+  document.getElementById('hungerFill').style.width = (player.hunger / 20 * 100) + '%';
+  document.getElementById('hungerVal').textContent = Math.round(player.hunger);
 }
 
 /* =========================================================
    КЛАВИАТУРА (десктоп)
    ========================================================= */
 const keys = {};
+let chatOpen = false, inventoryOpen = false;
+
 document.addEventListener('keydown', e => {
+  // Если чат открыт — не перехватываем
+  if (chatOpen) {
+    if (e.code === 'Escape') { closeChat(); e.preventDefault(); }
+    return;
+  }
+  if (inventoryOpen) {
+    if (e.code === 'KeyE' || e.code === 'Escape') { toggleInventory(); e.preventDefault(); }
+    return;
+  }
   keys[e.code] = true;
   if (['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
   if (e.code.startsWith('Digit')) {
     const n = parseInt(e.code.slice(5), 10);
-    if (n >= 1 && n <= HOTBAR.length) selectSlot(n - 1);
+    if (n >= 1 && n <= 9) selectHotbarSlot(n - 1);
   }
+  if (e.code === 'KeyE') { toggleInventory(); e.preventDefault(); }
+  if (e.code === 'KeyT' || e.code === 'Slash') { openChat(); e.preventDefault(); }
   if (e.code === 'Escape') {
     if (!optionsMenu.classList.contains('hidden')) {
       e.preventDefault();
       showScreen(optionsFrom === 'pause' ? pauseMenu : mainMenu);
     } else if (gameStarted && !pauseMenu.classList.contains('hidden')) {
       e.preventDefault();
-      if (fallbackMode) showScreen(null); else requestLock();
+      if (fallbackMode || isMobile) showScreen(null); else requestLock();
     }
   }
 });
-document.addEventListener('keyup', e => { keys[e.code] = false; });
+document.addEventListener('keyup', e => {
+  if (chatOpen) return;
+  keys[e.code] = false;
+});
 
 /* =========================================================
-   POINTER LOCK (десктоп) + FALLBACK
+   POINTER LOCK + FALLBACK
    ========================================================= */
 let fallbackMode = false;
 let mouseDragActive = false;
@@ -754,19 +1060,19 @@ function requestLock() {
     try {
       const p = el.requestPointerLock();
       if (p && typeof p.then === 'function') {
-        p.then(() => console.log('[MichaelCraft] lock ok:', el.id || el.tagName))
+        p.then(() => console.log('[MichaelCraft] lock ok'))
          .catch(err => next ? next(err) : onLockFailed(err));
       }
     } catch (err) { next ? next(err) : onLockFailed(err); }
   };
   attempt(canvas, err => {
-    console.warn('[MichaelCraft] canvas lock failed, trying body:', err);
     attempt(document.body, err2 => onLockFailed(err2));
   });
 }
 
 canvas.addEventListener('click', e => {
   if (isMobile) return;
+  if (chatOpen || inventoryOpen) return;
   requestLock();
 });
 canvas.addEventListener('contextmenu', e => e.preventDefault());
@@ -777,9 +1083,9 @@ document.addEventListener('pointerlockchange', () => {
     gameStarted = true;
     fallbackMode = false;
     document.getElementById('lockError').style.display = 'none';
-    showScreen(null);
-  } else if (gameStarted && !fallbackMode) {
-    showScreen(pauseMenu);
+    if (!chatOpen && !inventoryOpen) showScreen(null);
+  } else if (gameStarted && !fallbackMode && !isMobile) {
+    if (!chatOpen && !inventoryOpen) showScreen(pauseMenu);
   }
 });
 document.addEventListener('pointerlockerror', () => {
@@ -791,7 +1097,7 @@ document.addEventListener('pointerlockerror', () => {
    МЫШЬ (десктоп)
    ========================================================= */
 document.addEventListener('mousemove', e => {
-  if (isMobile) return;
+  if (isMobile || chatOpen || inventoryOpen) return;
   const locked = document.pointerLockElement === canvas;
   if (!locked && !(fallbackMode && mouseDragActive)) return;
   const s = 0.0022 * settings.sensitivity;
@@ -799,7 +1105,7 @@ document.addEventListener('mousemove', e => {
   if (locked) {
     player.yaw   -= e.movementX * s;
     player.pitch -= e.movementY * s * inv;
-  } else if (fallbackMode && mouseDragActive) {
+  } else {
     const dx = e.clientX - lastMouseX;
     const dy = e.clientY - lastMouseY;
     player.yaw   -= dx * s;
@@ -811,12 +1117,15 @@ document.addEventListener('mousemove', e => {
   player.pitch = Math.max(-lim, Math.min(lim, player.pitch));
 });
 
+/* Удержание ЛКМ = майнинг в выживании */
+let mouseDownL = false;
 let mousedownTime = 0, mousedownX = 0, mousedownY = 0, didDrag = false;
+
 canvas.addEventListener('mousedown', e => {
-  if (isMobile) return;
+  if (isMobile || chatOpen || inventoryOpen) return;
   if (fallbackMode && document.pointerLockElement !== canvas) {
     if (e.button === 2) {
-      if (targetBlock) placeBlockAt(targetBlock);
+      if (targetBlock) tryPlaceBlock(targetBlock);
       e.preventDefault(); return;
     }
     if (e.button === 0) {
@@ -825,20 +1134,28 @@ canvas.addEventListener('mousedown', e => {
       didDrag = false;
       lastMouseX = e.clientX; lastMouseY = e.clientY;
       mouseDragActive = true;
+      mouseDownL = true;
       e.preventDefault(); return;
     }
     return;
   }
   if (document.pointerLockElement !== canvas) return;
-  if (!targetBlock) return;
-  if (e.button === 0) breakBlockAt(targetBlock);
-  else if (e.button === 2) placeBlockAt(targetBlock);
+  if (e.button === 0) {
+    mouseDownL = true;
+    miningProgress = 0;
+    if (settings.gameMode === 'creative' && targetBlock) breakBlockAt(targetBlock);
+  } else if (e.button === 2) {
+    if (targetBlock) tryPlaceBlock(targetBlock);
+  }
 });
 document.addEventListener('mouseup', e => {
   if (isMobile) return;
+  mouseDownL = false;
   if (fallbackMode && mouseDragActive) {
     const dt = performance.now() - mousedownTime;
-    if (!didDrag && dt < 250 && e.button === 0 && targetBlock) breakBlockAt(targetBlock);
+    if (!didDrag && dt < 250 && e.button === 0 && targetBlock) {
+      breakBlockAt(targetBlock);
+    }
     mouseDragActive = false; didDrag = false;
   }
 });
@@ -850,7 +1167,6 @@ function setupMobileControls() {
   const joyBase = document.getElementById('joystickBase');
   const joyKnob = document.getElementById('joystickKnob');
   const JOY_RADIUS = 55;
-
   let joyTouchId = null;
 
   function updateJoy(cx, cy) {
@@ -895,36 +1211,47 @@ function setupMobileControls() {
   }, { passive: false });
   joyBase.addEventListener('touchcancel', resetJoy);
 
-  /* Кнопки */
   const btnJump = document.getElementById('btnJump');
   const btnPlace = document.getElementById('btnPlace');
   const btnSprint = document.getElementById('btnSprint');
+  const btnMine = document.getElementById('btnMine');
   const btnMenu = document.getElementById('btnMobileMenu');
+  const btnInv = document.getElementById('btnMobileInv');
 
   btnJump.addEventListener('touchstart', e => {
     e.preventDefault(); e.stopPropagation();
-    virtual.jump = true;
-    btnJump.classList.add('active');
+    virtual.jump = true; btnJump.classList.add('active');
   }, { passive: false });
   btnJump.addEventListener('touchend', e => {
     e.preventDefault(); e.stopPropagation();
-    virtual.jump = false;
-    btnJump.classList.remove('active');
-  }, { passive: false });
-  btnJump.addEventListener('touchcancel', () => {
     virtual.jump = false; btnJump.classList.remove('active');
-  });
+  }, { passive: false });
+  btnJump.addEventListener('touchcancel', () => { virtual.jump = false; btnJump.classList.remove('active'); });
 
   btnPlace.addEventListener('touchstart', e => {
     e.preventDefault(); e.stopPropagation();
     btnPlace.classList.add('active');
-    if (targetBlock) placeBlockAt(targetBlock);
+    if (targetBlock) tryPlaceBlock(targetBlock);
   }, { passive: false });
   btnPlace.addEventListener('touchend', e => {
     e.preventDefault(); e.stopPropagation();
     btnPlace.classList.remove('active');
   }, { passive: false });
   btnPlace.addEventListener('touchcancel', () => btnPlace.classList.remove('active'));
+
+  btnMine.addEventListener('touchstart', e => {
+    e.preventDefault(); e.stopPropagation();
+    btnMine.classList.add('active');
+    virtual.mine = true;
+    miningProgress = 0;
+    if (settings.gameMode === 'creative' && targetBlock) breakBlockAt(targetBlock);
+  }, { passive: false });
+  btnMine.addEventListener('touchend', e => {
+    e.preventDefault(); e.stopPropagation();
+    btnMine.classList.remove('active');
+    virtual.mine = false;
+  }, { passive: false });
+  btnMine.addEventListener('touchcancel', () => { btnMine.classList.remove('active'); virtual.mine = false; });
 
   btnSprint.addEventListener('touchstart', e => {
     e.preventDefault(); e.stopPropagation();
@@ -937,15 +1264,19 @@ function setupMobileControls() {
     if (document.pointerLockElement) document.exitPointerLock();
     showScreen(pauseMenu);
   }, { passive: false });
+  btnInv.addEventListener('touchstart', e => {
+    e.preventDefault(); e.stopPropagation();
+    toggleInventory();
+  }, { passive: false });
 
-  /* Свайп по канвасу = обзор, тап = сломать */
+  /* Свайп по канвасу = обзор, тап = сломать (в креативе) */
   let lookTouchId = null;
   let lookLastX = 0, lookLastY = 0;
   let lookStartX = 0, lookStartY = 0;
   let lookStartTime = 0;
 
   canvas.addEventListener('touchstart', e => {
-    if (!gameStarted) return;
+    if (!gameStarted || chatOpen || inventoryOpen) return;
     if (lookTouchId !== null) return;
     const t = e.changedTouches[0];
     lookTouchId = t.identifier;
@@ -980,7 +1311,7 @@ function setupMobileControls() {
       if (t.identifier === lookTouchId) {
         const dt = performance.now() - lookStartTime;
         const dist = Math.hypot(t.clientX - lookStartX, t.clientY - lookStartY);
-        if (dt < 300 && dist < 12 && targetBlock) {
+        if (dt < 300 && dist < 12 && targetBlock && settings.gameMode === 'creative') {
           breakBlockAt(targetBlock);
         }
         lookTouchId = null;
@@ -990,64 +1321,35 @@ function setupMobileControls() {
   }, { passive: false });
 
   canvas.addEventListener('touchcancel', () => { lookTouchId = null; });
-
-  /* Хотбар: тап по слоту */
-  const hotbarEl = document.getElementById('hotbar');
-  hotbarEl.addEventListener('touchstart', e => {
-    for (const t of e.changedTouches) {
-      const target = document.elementFromPoint(t.clientX, t.clientY);
-      const slot = target && target.closest ? target.closest('.slot') : null;
-      if (slot) {
-        const i = [...hotbarEl.children].indexOf(slot);
-        if (i >= 0) { selectSlot(i); e.preventDefault(); break; }
-      }
-    }
-  }, { passive: false });
 }
 
 if (isMobile) setupMobileControls();
 
 /* =========================================================
-   ПОРТРЕТ / ЛАНДШАФТ + ПЛАВНОЕ ИСЧЕЗНОВЕНИЕ ЧЕРЕЗ 3 СЕК
+   ПОРТРЕТ / ЛАНДШАФТ
    ========================================================= */
 const portraitEl = document.getElementById('portraitWarning');
-let portraitTimer = null;
-let portraitFadeTimer = null;
+let portraitTimer = null, portraitFadeTimer = null;
 
 function checkOrientation() {
   if (!isMobile) {
-    clearTimeout(portraitTimer);
-    clearTimeout(portraitFadeTimer);
-    portraitEl.classList.remove('fading');
-    portraitEl.classList.add('hidden');
+    clearTimeout(portraitTimer); clearTimeout(portraitFadeTimer);
+    portraitEl.classList.remove('fading'); portraitEl.classList.add('hidden');
     return;
   }
-
   const portrait = window.innerHeight > window.innerWidth;
-
   if (portrait) {
-    /* Сброс и показ заново */
-    clearTimeout(portraitTimer);
-    clearTimeout(portraitFadeTimer);
+    clearTimeout(portraitTimer); clearTimeout(portraitFadeTimer);
     portraitEl.classList.remove('fading', 'hidden');
-
-    /* Через 3 секунды — плавно погасить (CSS transition 1.5s) */
     portraitTimer = setTimeout(() => {
       portraitEl.classList.add('fading');
-      /* После окончания анимации — полностью скрыть */
-      portraitFadeTimer = setTimeout(() => {
-        portraitEl.classList.add('hidden');
-      }, 1600);
+      portraitFadeTimer = setTimeout(() => portraitEl.classList.add('hidden'), 1600);
     }, 3000);
   } else {
-    /* Повернули в ландшафт — скрыть сразу, без анимации */
-    clearTimeout(portraitTimer);
-    clearTimeout(portraitFadeTimer);
-    portraitEl.classList.remove('fading');
-    portraitEl.classList.add('hidden');
+    clearTimeout(portraitTimer); clearTimeout(portraitFadeTimer);
+    portraitEl.classList.remove('fading'); portraitEl.classList.add('hidden');
   }
 }
-
 window.addEventListener('resize', checkOrientation);
 window.addEventListener('orientationchange', checkOrientation);
 checkOrientation();
@@ -1061,9 +1363,7 @@ async function tryEnterFullscreenLandscape() {
     }
   } catch (e) { console.warn('[MichaelCraft] fullscreen:', e); }
   try {
-    if (screen.orientation && screen.orientation.lock) {
-      await screen.orientation.lock('landscape');
-    }
+    if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape');
   } catch (e) { console.warn('[MichaelCraft] orientation lock:', e); }
 }
 
@@ -1117,67 +1417,378 @@ function updateHighlight() {
    ========================================================= */
 function blockIntersectsPlayer(bx, by, bz) {
   const p = player.pos, w = player.width / 2, h = player.height;
-  return !(bx + 1 <= p.x - w || bx >= p.x + w ||
-           by + 1 <= p.y     || by >= p.y + h ||
-           bz + 1 <= p.z - w || bz >= p.z + w);
+  // Строгое пересечение (не касание)
+  return !(bx + 1 <= p.x - w + 0.01 || bx >= p.x + w - 0.01 ||
+           by + 1 <= p.y + 0.01     || by >= p.y + h - 0.01 ||
+           bz + 1 <= p.z - w + 0.01 || bz >= p.z + w - 0.01);
 }
 
 function breakBlockAt(t) {
+  const b = t.block;
+  if (b === BEDROCK) return;
+  if (settings.gameMode === 'survival') {
+    addToInventory(b, 1);
+  }
   setBlock(t.x, t.y, t.z, AIR);
   markDirty(t.x, t.z);
+  checkAchievements({ type: 'blockMined', block: b });
+  if (player.pos.y < 20) checkAchievements({ type: 'deepDown' });
 }
-function placeBlockAt(t) {
+function tryPlaceBlock(t) {
+  const block = getSelectedBlock();
+  if (block == null) {
+    if (settings.gameMode === 'survival') addChatLine('Нет блока в выбранном слоте.', 'err');
+    return;
+  }
   const px = t.x + t.normal[0];
   const py = t.y + t.normal[1];
   const pz = t.z + t.normal[2];
   if (getBlock(px, py, pz) !== AIR) return;
   if (blockIntersectsPlayer(px, py, pz)) return;
-  setBlock(px, py, pz, selectedBlock);
+  if (settings.gameMode === 'survival' && !consumeSelectedBlock()) return;
+  setBlock(px, py, pz, block);
   markDirty(px, pz);
+  checkAchievements({ type: 'blockPlaced' });
+}
+
+/* Тайминг добычи (выживание) */
+let miningProgress = 0;
+let miningTarget = null;
+
+function updateMining(dt) {
+  if (settings.gameMode === 'creative') { miningProgress = 0; return; }
+  const want = mouseDownL || (isMobile && virtual.mine);
+  if (!want || !targetBlock) { miningProgress = 0; miningTarget = null; return; }
+  const same = miningTarget && miningTarget.x === targetBlock.x &&
+               miningTarget.y === targetBlock.y && miningTarget.z === targetBlock.z;
+  if (!same) { miningProgress = 0; miningTarget = { x: targetBlock.x, y: targetBlock.y, z: targetBlock.z }; }
+  const def = BLOCKS[targetBlock.block];
+  const hardness = def ? def.hardness : 1;
+  const speed = 1.0; // базовая скорость руки
+  miningProgress += (dt * speed) / Math.max(0.2, hardness);
+  if (miningProgress >= 1) {
+    breakBlockAt(targetBlock);
+    miningProgress = 0;
+    miningTarget = null;
+  }
 }
 
 /* =========================================================
-   HOTBAR UI
+   ТЕКСТУРКИ ДЛЯ ХОТБАРА (с кэшем)
    ========================================================= */
+const tileCache = new Map();
 function tileDataURL(tileIndex) {
+  if (tileCache.has(tileIndex)) return tileCache.get(tileIndex);
   const c = document.createElement('canvas');
   c.width = c.height = TILE;
   const g = c.getContext('2d');
   g.imageSmoothingEnabled = false;
   const col = tileIndex % ATLAS_N, row = Math.floor(tileIndex / ATLAS_N);
   g.drawImage(atlasCanvas, col * TILE, row * TILE, TILE, TILE, 0, 0, TILE, TILE);
-  return c.toDataURL();
+  const url = c.toDataURL();
+  tileCache.set(tileIndex, url);
+  return url;
 }
 
+/* =========================================================
+   ХОТБАР UI
+   ========================================================= */
 const hotbarEl = document.getElementById('hotbar');
-HOTBAR.forEach((b, i) => {
-  const slot = document.createElement('div');
-  slot.className = 'slot' + (i === 0 ? ' active' : '');
-  const img = document.createElement('img');
-  img.src = tileDataURL(BLOCKS[b].side);
-  slot.appendChild(img);
-  const num = document.createElement('span');
-  num.className = 'num';
-  num.textContent = String(i + 1);
-  slot.appendChild(num);
-  slot.addEventListener('click', () => selectSlot(i));
-  hotbarEl.appendChild(slot);
-});
 
-function selectSlot(i) {
-  selectedBlock = HOTBAR[i];
-  [...hotbarEl.children].forEach((el, j) => el.classList.toggle('active', j === i));
+function refreshHotbar() {
+  hotbarEl.innerHTML = '';
+  for (let i = 0; i < 9; i++) {
+    const slot = document.createElement('div');
+    slot.className = 'slot' + (i === inventory.selected ? ' active' : '');
+    let blockId = null, count = 0;
+    if (settings.gameMode === 'creative') {
+      blockId = CREATIVE_HOTBAR[i];
+      count = -1;
+    } else {
+      const s = inventory.slots[hotbarSlotIndex(i)];
+      if (s) { blockId = s.block; count = s.count; }
+    }
+    if (blockId != null) {
+      const img = document.createElement('img');
+      img.src = tileDataURL(BLOCKS[blockId].side);
+      slot.appendChild(img);
+      if (count >= 0) {
+        const cnt = document.createElement('span');
+        cnt.className = 'count';
+        cnt.textContent = String(count);
+        slot.appendChild(cnt);
+      }
+    } else {
+      slot.classList.add('empty');
+    }
+    const num = document.createElement('span');
+    num.className = 'num';
+    num.textContent = String(i + 1);
+    slot.appendChild(num);
+    slot.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      selectHotbarSlot(i);
+    });
+    hotbarEl.appendChild(slot);
+  }
   updateInfo();
 }
 
+function selectHotbarSlot(i) {
+  inventory.selected = i;
+  refreshHotbar();
+}
+
+/* =========================================================
+   ИНВЕНТАРЬ UI
+   ========================================================= */
+const invScreen = document.getElementById('inventoryScreen');
+const invMainGrid = document.getElementById('invMainGrid');
+const invHotbarGrid = document.getElementById('invHotbarGrid');
+let invSelectedIndex = -1; // для визуального выделения
+
+function makeInvSlot(index, container) {
+  const slot = document.createElement('div');
+  slot.className = 'slot';
+  slot.dataset.index = String(index);
+  const s = inventory.slots[index];
+  if (s) {
+    const img = document.createElement('img');
+    img.src = tileDataURL(BLOCKS[s.block].side);
+    slot.appendChild(img);
+    const cnt = document.createElement('span');
+    cnt.className = 'count';
+    cnt.textContent = String(s.count);
+    slot.appendChild(cnt);
+  } else {
+    slot.classList.add('empty');
+  }
+  if (index === invSelectedIndex) slot.classList.add('active');
+  slot.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    invSelectedIndex = index;
+    // если это хотбар-слот — выбираем его
+    if (index >= 27) inventory.selected = index - 27;
+    refreshHotbar();
+    refreshInventoryUI();
+  });
+  container.appendChild(slot);
+}
+
+function refreshInventoryUI() {
+  invMainGrid.innerHTML = '';
+  invHotbarGrid.innerHTML = '';
+  for (let i = 0; i < 27; i++) makeInvSlot(i, invMainGrid);
+  for (let i = 27; i < 36; i++) makeInvSlot(i, invHotbarGrid);
+}
+
+function toggleInventory() {
+  if (!gameStarted) return;
+  inventoryOpen = !inventoryOpen;
+  invScreen.classList.toggle('hidden', !inventoryOpen);
+  if (inventoryOpen) {
+    if (document.pointerLockElement) document.exitPointerLock();
+    refreshInventoryUI();
+  } else {
+    if (!isMobile && !fallbackMode) requestLock();
+  }
+}
+
+/* =========================================================
+   АЧИВКИ
+   ========================================================= */
+const ACHIEVEMENTS = {
+  firstBlock:   { title: 'Первый блок', desc: 'Поставьте первый блок' },
+  gettingWood:  { title: 'Древесина',   desc: 'Срубите бревно' },
+  miner:        { title: 'Шахтёр',      desc: 'Сломайте 10 блоков' },
+  deepDown:     { title: 'Глубже некуда', desc: 'Опуститесь ниже Y=20' },
+  diamonds:     { title: 'Алмазы!',     desc: 'Найдите алмазную руду' },
+  architect:    { title: 'Архитектор',  desc: 'Поставьте 50 блоков' },
+  ironMan:      { title: 'Железный человек', desc: 'Добудьте железную руду' },
+  goldRush:     { title: 'Золотая лихорадка', desc: 'Добудьте золотую руду' },
+};
+const achieved = new Set();
+const achCounters = { blockPlaced: 0, blockMined: 0 };
+
+function checkAchievements(ev) {
+  if (ev.type === 'blockMined') {
+    achCounters.blockMined++;
+    if (achCounters.blockMined >= 1 && !achieved.has('miner') && achCounters.blockMined >= 10) grantAch('miner');
+    if (ev.block === LOG) grantAch('gettingWood');
+    if (ev.block === DIAMOND_ORE) grantAch('diamonds');
+    if (ev.block === IRON_ORE) grantAch('ironMan');
+    if (ev.block === GOLD_ORE) grantAch('goldRush');
+  }
+  if (ev.type === 'blockPlaced') {
+    achCounters.blockPlaced++;
+    if (achCounters.blockPlaced >= 1) grantAch('firstBlock');
+    if (achCounters.blockPlaced >= 50) grantAch('architect');
+  }
+  if (ev.type === 'deepDown') grantAch('deepDown');
+}
+
+function grantAch(id) {
+  if (achieved.has(id)) return;
+  achieved.add(id);
+  const a = ACHIEVEMENTS[id];
+  if (!a) return;
+  toast('🏆 ' + a.title, a.desc);
+  refreshInfoMode();
+}
+
+/* =========================================================
+   TOASTS
+   ========================================================= */
+const toastsEl = document.getElementById('toasts');
+function toast(title, desc) {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.innerHTML = '<div class="title">' + title + '</div><div class="desc">' + (desc || '') + '</div>';
+  toastsEl.appendChild(el);
+  setTimeout(() => {
+    el.classList.add('out');
+    setTimeout(() => el.remove(), 400);
+  }, 3200);
+}
+
+/* =========================================================
+   ЧАТ / КОМАНДЫ
+   ========================================================= */
+const chatBox = document.getElementById('chatBox');
+const chatLog = document.getElementById('chatLog');
+const chatInput = document.getElementById('chatInput');
+
+function addChatLine(text, cls) {
+  const d = document.createElement('div');
+  d.className = 'line' + (cls ? ' ' + cls : '');
+  d.textContent = text;
+  chatLog.appendChild(d);
+  chatLog.scrollTop = chatLog.scrollHeight;
+  // Ограничим 40 строками
+  while (chatLog.children.length > 40) chatLog.removeChild(chatLog.firstChild);
+}
+
+function openChat() {
+  if (chatOpen) return;
+  chatOpen = true;
+  chatBox.classList.remove('hidden');
+  if (document.pointerLockElement) document.exitPointerLock();
+  chatInput.value = '';
+  chatInput.focus();
+  setTimeout(() => chatInput.focus(), 50);
+}
+function closeChat() {
+  if (!chatOpen) return;
+  chatOpen = false;
+  chatBox.classList.add('hidden');
+  chatInput.blur();
+  if (!isMobile && !fallbackMode) requestLock();
+}
+
+chatInput.addEventListener('keydown', e => {
+  if (e.code === 'Enter') {
+    const cmd = chatInput.value.trim();
+    if (cmd) runCommand(cmd);
+    chatInput.value = '';
+    closeChat();
+    e.preventDefault();
+  } else if (e.code === 'Escape') {
+    closeChat();
+    e.preventDefault();
+  }
+  e.stopPropagation();
+});
+
+function runCommand(input) {
+  addChatLine('> ' + input, 'sys');
+  if (!input.startsWith('/')) {
+    addChatLine('Чат не подключён. Используйте /help', 'err');
+    return;
+  }
+  const parts = input.slice(1).split(/\s+/);
+  const cmd = (parts.shift() || '').toLowerCase();
+  switch (cmd) {
+    case 'help':
+      addChatLine('/gamemode <creative|survival>', 'ok');
+      addChatLine('/difficulty <peaceful|normal|hard|hardcore>', 'ok');
+      addChatLine('/give <block> [count]', 'ok');
+      addChatLine('/tp <x> <y> <z>', 'ok');
+      addChatLine('/kill', 'ok');
+      addChatLine('/seed', 'ok');
+      addChatLine('/achievements', 'ok');
+      break;
+    case 'gamemode': {
+      const v = (parts[0] || '').toLowerCase();
+      if (v !== 'creative' && v !== 'survival') { addChatLine('gamemode: нужно creative или survival', 'err'); break; }
+      settings.gameMode = v;
+      refreshHotbar(); refreshSurvivalHud(); refreshInfoMode();
+      addChatLine('Режим: ' + v, 'ok');
+      break;
+    }
+    case 'difficulty': {
+      const v = (parts[0] || '').toLowerCase();
+      if (!['peaceful','normal','hard','hardcore'].includes(v)) { addChatLine('difficulty: peaceful|normal|hard|hardcore', 'err'); break; }
+      settings.difficulty = v;
+      refreshInfoMode();
+      addChatLine('Сложность: ' + v, 'ok');
+      break;
+    }
+    case 'give': {
+      if (settings.gameMode !== 'survival') { addChatLine('give работает только в survival', 'err'); break; }
+      const name = (parts[0] || '').toLowerCase();
+      const cnt = Math.max(1, Math.min(64, parseInt(parts[1] || '1', 10) || 1));
+      const id = BLOCK_BY_NAME[name];
+      if (id == null) { addChatLine('give: неизвестный блок "' + name + '"', 'err'); break; }
+      addToInventory(id, cnt);
+      addChatLine('Выдано: ' + name + ' ×' + cnt, 'ok');
+      break;
+    }
+    case 'tp': {
+      const x = parseFloat(parts[0]), y = parseFloat(parts[1]), z = parseFloat(parts[2]);
+      if (isNaN(x) || isNaN(y) || isNaN(z)) { addChatLine('tp: нужно три числа', 'err'); break; }
+      player.pos.set(x, y, z);
+      player.vel.set(0,0,0);
+      addChatLine('Телепорт: ' + x + ', ' + y + ', ' + z, 'ok');
+      break;
+    }
+    case 'kill':
+      damagePlayer(999, 'команда /kill');
+      addChatLine('Kill.', 'ok');
+      break;
+    case 'seed':
+      addChatLine('Seed: ' + SEED, 'ok');
+      break;
+    case 'achievements': {
+      addChatLine('Ачивки: ' + achieved.size + '/' + Object.keys(ACHIEVEMENTS).length, 'ok');
+      for (const id in ACHIEVEMENTS) {
+        addChatLine((achieved.has(id) ? '✓ ' : '○ ') + ACHIEVEMENTS[id].title, achieved.has(id) ? 'ok' : '');
+      }
+      break;
+    }
+    default:
+      addChatLine('Неизвестная команда: /' + cmd, 'err');
+  }
+}
+
+/* =========================================================
+   ИНФО-ПАНЕЛЬ
+   ========================================================= */
 const fpsVal = document.getElementById('fpsVal');
 const posVal = document.getElementById('posVal');
 const blockVal = document.getElementById('blockVal');
+const modeVal = document.getElementById('modeVal');
 let fps = 0;
 function updateInfo() {
   fpsVal.textContent = fps;
   posVal.textContent = player.pos.x.toFixed(1) + ' / ' + player.pos.y.toFixed(1) + ' / ' + player.pos.z.toFixed(1);
-  blockVal.textContent = BLOCKS[selectedBlock] ? BLOCKS[selectedBlock].name : '—';
+  const b = getSelectedBlock();
+  blockVal.textContent = b != null && BLOCKS[b] ? BLOCKS[b].name : '—';
+  refreshInfoMode();
+}
+function refreshInfoMode() {
+  const gm = settings.gameMode === 'creative' ? 'Creative' : 'Survival';
+  const df = settings.difficulty[0].toUpperCase() + settings.difficulty.slice(1);
+  modeVal.textContent = gm + ' / ' + df + ' / 🏆 ' + achieved.size;
 }
 updateInfo();
 
@@ -1187,10 +1798,12 @@ updateInfo();
 function isInGame() {
   return mainMenu.classList.contains('hidden')
       && pauseMenu.classList.contains('hidden')
-      && optionsMenu.classList.contains('hidden');
+      && optionsMenu.classList.contains('hidden')
+      && !inventoryOpen && !chatOpen;
 }
 
 function updatePlayer(dt) {
+  if (player.dead) { camera.position.set(player.pos.x, player.pos.y + player.eye, player.pos.z); return; }
   const locked = document.pointerLockElement === canvas;
   const canControl = locked || fallbackMode || (isMobile && gameStarted && isInGame());
 
@@ -1226,10 +1839,50 @@ function updatePlayer(dt) {
     player.onGround = false;
   }
 
+  // Урон от падения: считаем скорость до столкновения
+  const preVy = player.vel.y;
+  const wasGround = player.onGround;
   moveWithCollision(dt);
+  if (!wasGround && player.onGround && preVy < -8) {
+    // preVy — отрицательная скорость при падении
+    const dmg = Math.floor((-preVy - 8) * 0.7);
+    if (dmg > 0) damagePlayer(dmg, 'падение');
+  }
+
   camera.position.set(player.pos.x, player.pos.y + player.eye, player.pos.z);
   camera.rotation.y = player.yaw;
   camera.rotation.x = player.pitch;
+
+  // Голод/регенерация (только выживание, не peaceful)
+  if (settings.gameMode === 'survival' && settings.difficulty !== 'peaceful') {
+    const hungerRate = settings.difficulty === 'hard' || settings.difficulty === 'hardcore' ? 0.5 : 0.35;
+    player.hungerTimer += dt;
+    if (player.hungerTimer >= 12 / hungerRate) {
+      player.hungerTimer = 0;
+      if (player.hunger > 0) { player.hunger = Math.max(0, player.hunger - 1); refreshSurvivalHud(); }
+    }
+    // Регенерация при голоде >= 16
+    if (player.hunger >= 16 && player.health < 20) {
+      player.regenTimer += dt;
+      if (player.regenTimer >= 4) {
+        player.regenTimer = 0;
+        player.health = Math.min(20, player.health + 1);
+        refreshSurvivalHud();
+      }
+    } else {
+      player.regenTimer = 0;
+    }
+    // Голодание
+    if (player.hunger <= 0) {
+      player.regenTimer += dt;
+      if (player.regenTimer >= 3) {
+        player.regenTimer = 0;
+        damagePlayer(1, 'голод');
+      }
+    }
+    // Ачивка «глубже некуда»
+    if (player.pos.y < 20) checkAchievements({ type: 'deepDown' });
+  }
 }
 
 /* =========================================================
@@ -1253,16 +1906,18 @@ function showScreen(el) {
 function updateHudVisibility() {
   const inMain = !mainMenu.classList.contains('hidden');
   const inOpts = !optionsMenu.classList.contains('hidden');
-  const hideHud = inMain || (inOpts && optionsFrom === 'main');
+  const hideHud = inMain || (inOpts && optionsFrom === 'main') || inventoryOpen || chatOpen;
   document.getElementById('hud').style.display = hideHud ? 'none' : '';
   document.getElementById('hotbar').style.display = hideHud ? 'none' : '';
+  refreshSurvivalHud();
 }
 
 function updateMobileControls() {
   if (!isMobile) { mobileControls.classList.add('hidden'); return; }
   const inAnyMenu = !mainMenu.classList.contains('hidden')
                  || !pauseMenu.classList.contains('hidden')
-                 || !optionsMenu.classList.contains('hidden');
+                 || !optionsMenu.classList.contains('hidden')
+                 || inventoryOpen;
   mobileControls.classList.toggle('hidden', inAnyMenu);
 }
 
@@ -1281,8 +1936,11 @@ document.getElementById('btnSingleplayer').addEventListener('click', () => {
 });
 document.getElementById('btnOptions').addEventListener('click', () => { optionsFrom = 'main'; showScreen(optionsMenu); });
 document.getElementById('btnPauseOptions').addEventListener('click', () => { optionsFrom = 'pause'; showScreen(optionsMenu); });
-document.getElementById('btnOptionsDone').addEventListener('click', () => { showScreen(optionsFrom === 'pause' ? pauseMenu : mainMenu); });
-
+document.getElementById('btnOptionsDone').addEventListener('click', () => {
+  showScreen(optionsFrom === 'pause' ? pauseMenu : mainMenu);
+  refreshHotbar();
+  refreshSurvivalHud();
+});
 document.getElementById('btnQuit').addEventListener('click', () => {
   if (!confirm('Вы уверены, что хотите выйти?')) return;
   window.close();
@@ -1292,13 +1950,11 @@ document.getElementById('btnQuit').addEventListener('click', () => {
     '<div class="mc-title small">Спасибо за игру!</div>' +
     '<div style="color:#aaa">Можно закрыть вкладку.</div></div>';
 });
-
 document.getElementById('btnResume').addEventListener('click', () => {
   if (isMobile) { showScreen(null); }
   else if (fallbackMode) { showScreen(null); }
   else { requestLock(); }
 });
-
 document.getElementById('btnMainMenu').addEventListener('click', () => {
   gameStarted = false;
   fallbackMode = false;
@@ -1308,7 +1964,7 @@ document.getElementById('btnMainMenu').addEventListener('click', () => {
 });
 
 /* =========================================================
-   СЛАЙДЕРЫ И ЧЕКБОКСЫ
+   СЛАЙДЕРЫ / ЧЕКБОКСЫ / КНОПКИ-ГРУППЫ
    ========================================================= */
 function bindSlider(id, valId, key, fmt, onChange) {
   const input = document.getElementById(id);
@@ -1336,6 +1992,21 @@ function bindCheckbox(id, key, onChange) {
     if (onChange) onChange(el.checked);
   });
 }
+function bindButtonGroup(id, key, onChange) {
+  const root = document.getElementById(id);
+  function paint() {
+    [...root.children].forEach(b => b.classList.toggle('on', b.dataset.v === settings[key]));
+  }
+  root.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    settings[key] = b.dataset.v;
+    paint();
+    if (onChange) onChange(settings[key]);
+  });
+  paint();
+  return { paint };
+}
 
 bindSlider('optFov', 'optFovVal', 'fov', v => String(Math.round(v)), applyFov);
 bindSlider('optSens', 'optSensVal', 'sensitivity', v => v.toFixed(1));
@@ -1351,6 +2022,12 @@ document.addEventListener('fullscreenchange', () => {
   document.getElementById('optFullscreen').checked = settings.fullscreen;
 });
 
+const gmBind = bindButtonGroup('optGameMode', 'gameMode', () => {
+  refreshHotbar(); refreshSurvivalHud(); refreshInfoMode();
+});
+const dfBind = bindButtonGroup('optDifficulty', 'difficulty', () => refreshInfoMode());
+const tpBind = bindButtonGroup('optTexturePack', 'texturePack', () => applyTexturePack());
+
 /* =========================================================
    ЦИКЛ
    ========================================================= */
@@ -1365,8 +2042,10 @@ function animate() {
   if (dt > 0.1) dt = 0.1;
   frames++; fpsTimer += dt;
   if (fpsTimer >= 0.5) { fps = Math.round(frames / fpsTimer); frames = 0; fpsTimer = 0; updateInfo(); }
+
   updatePlayer(dt);
   updateHighlight();
+  updateMining(dt);
   renderer.render(scene, camera);
 }
 
@@ -1376,6 +2055,13 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
   checkOrientation();
 });
+
+/* Инициализация UI */
+refreshHotbar();
+refreshSurvivalHud();
+refreshInventoryUI();
+addChatLine('Добро пожаловать в MichaelCraft 2.0! Нажмите T для команд.', 'sys');
+addChatLine('E — инвентарь. /help — список команд.', 'sys');
 
 animate();
 </script>
