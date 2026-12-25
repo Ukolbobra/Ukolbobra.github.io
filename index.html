@@ -13,91 +13,31 @@
   #app{max-width:760px;margin:0 auto;}
   .hdr{background:var(--c-primary);color:#fff;font-size:18px;letter-spacing:3px;padding:9px 12px;border:2px solid var(--c-primary-dark);margin-bottom:10px;text-align:center;}
   .panel{background:#d4d0c8;border:2px solid #808080;border-top-color:#fff;border-left-color:#fff;padding:10px;}
-
   .hud{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:var(--c-primary);color:#fff;padding:6px 10px;margin-bottom:8px;border:1px solid var(--c-primary-dark);font-size:12px;position:relative;}
   .hud b{color:var(--c-accent);}
   .hud-right{margin-left:auto;display:flex;align-items:center;gap:6px;}
   .hud-mws-btn{font-size:10px !important;padding:3px 8px !important;letter-spacing:1px;}
-
   .screen{position:relative;background:#000;line-height:0;border:2px solid #808080;border-top-color:#fff;border-left-color:#fff;overflow:hidden;}
   #cv{display:block;width:100%;height:auto;image-rendering:pixelated;}
   .scan{position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(0,0,0,0.12) 0px,rgba(0,0,0,0.12) 1px,rgba(0,0,0,0) 1px,rgba(0,0,0,0) 3px);}
-
   .minimap{position:absolute;top:8px;right:8px;width:120px;height:120px;background:rgba(0,26,51,0.92);border:2px solid var(--c-primary);box-shadow:0 0 0 1px var(--c-accent);display:none;z-index:50;cursor:pointer;}
   .minimap.open{display:block;}
   .minimap canvas{width:100%;height:100%;display:block;image-rendering:pixelated;}
   .minimap-close{position:absolute;top:-2px;right:-2px;background:#d4d0c8 !important;color:#000 !important;border:1px solid #000 !important;padding:0 5px !important;font-size:10px !important;min-width:18px;cursor:pointer;line-height:1.2;}
   .minimap-label{position:absolute;bottom:2px;left:0;right:0;text-align:center;color:var(--c-accent);font-size:8px;letter-spacing:1px;pointer-events:none;}
-
   .explosion-flash{position:absolute;inset:0;background:radial-gradient(circle at center,rgba(255,255,0,0.95) 0%,rgba(255,120,0,0.75) 40%,rgba(200,0,0,0.5) 70%,transparent 100%);z-index:105;pointer-events:none;opacity:0;transition:opacity 0.4s;}
-
-  /* === Тоша кот-помощник === */
-  .tosha-panel{
-    position:absolute;
-    bottom:6px;left:6px;
-    display:flex;align-items:flex-end;gap:4px;
-    z-index:70;
-    pointer-events:none;
-    max-width:270px;
-  }
-  .tosha-cat-wrap{
-    width:48px;height:48px;
-    background:var(--c-primary);
-    border:2px solid var(--c-accent);
-    padding:0;
-    flex-shrink:0;
-    line-height:0;
-  }
+  .tosha-panel{position:absolute;bottom:6px;left:6px;display:flex;align-items:flex-end;gap:4px;z-index:70;pointer-events:none;max-width:270px;}
+  .tosha-cat-wrap{width:48px;height:48px;background:var(--c-primary);border:2px solid var(--c-accent);padding:0;flex-shrink:0;line-height:0;}
   .tosha-cat-wrap canvas{width:100%;height:100%;display:block;image-rendering:pixelated;}
-  .tosha-bubble{
-    background:rgba(0,26,51,0.94);
-    color:#ffffff;
-    border:2px solid var(--c-accent);
-    padding:5px 8px 6px 8px;
-    font-size:10px;
-    line-height:1.35;
-    position:relative;
-    max-width:220px;
-  }
-  .tosha-bubble::before{
-    content:'';
-    position:absolute;
-    left:-8px;bottom:12px;
-    width:0;height:0;
-    border-top:6px solid transparent;
-    border-bottom:6px solid transparent;
-    border-right:8px solid var(--c-accent);
-  }
-  .tosha-name{
-    color:var(--c-accent);
-    font-size:9px;
-    letter-spacing:2px;
-    margin-bottom:2px;
-  }
+  .tosha-bubble{background:rgba(0,26,51,0.94);color:#ffffff;border:2px solid var(--c-accent);padding:5px 8px 6px 8px;font-size:10px;line-height:1.35;position:relative;max-width:220px;}
+  .tosha-bubble::before{content:'';position:absolute;left:-8px;bottom:12px;width:0;height:0;border-top:6px solid transparent;border-bottom:6px solid transparent;border-right:8px solid var(--c-accent);}
+  .tosha-name{color:var(--c-accent);font-size:9px;letter-spacing:2px;margin-bottom:2px;}
   .tosha-msg{color:#ffffff;}
-
-  /* === Уведомление об открытии === */
-  .unlock-toast{
-    position:fixed;top:45%;left:50%;
-    transform:translate(-50%,-50%);
-    background:var(--c-primary);
-    color:var(--c-accent);
-    padding:14px 26px;
-    font-size:16px;letter-spacing:3px;
-    border:3px solid var(--c-accent);
-    z-index:9999;
-    pointer-events:none;
-    animation:toastIn 0.5s ease-out;
-  }
-  @keyframes toastIn{
-    from{opacity:0;transform:translate(-50%,-50%) scale(0.4);}
-    to{opacity:1;transform:translate(-50%,-50%) scale(1);}
-  }
-
+  .unlock-toast{position:fixed;top:45%;left:50%;transform:translate(-50%,-50%);background:var(--c-primary);color:var(--c-accent);padding:14px 26px;font-size:16px;letter-spacing:3px;border:3px solid var(--c-accent);z-index:9999;pointer-events:none;animation:toastIn 0.5s ease-out;}
+  @keyframes toastIn{from{opacity:0;transform:translate(-50%,-50%) scale(0.4);}to{opacity:1;transform:translate(-50%,-50%) scale(1);}}
   .ctrls{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
   .hint{margin-top:10px;font-size:11px;color:#333;line-height:1.6;}
   .hint b{background:var(--c-primary);color:#fff;padding:0 4px;}
-
   .consist-section{margin-top:8px;padding:8px;background:#d4d0c8;border:2px solid;border-color:#808080 #ffffff #ffffff #808080;}
   .consist-label{background:var(--c-primary);color:#fff;font-size:10px;letter-spacing:2px;padding:3px 8px;text-align:center;margin-bottom:8px;border:1px solid var(--c-primary-dark);}
   .consist-strip{display:flex;justify-content:center;align-items:center;gap:4px;}
@@ -105,7 +45,6 @@
   .car-icon:hover:not(.detached){background:var(--c-accent);}
   .car-icon.detached{background:#666;border-color:#333;color:#ccc;cursor:default;}
   .car-icon.detached:hover{background:#666;}
-
   .drive-panel{display:flex;gap:8px;margin-top:10px;}
   .drive-block{flex:1;background:#d4d0c8;border:2px solid;border-color:#ffffff #808080 #808080 #ffffff;padding:8px;}
   .drive-label{background:var(--c-primary);color:#fff;font-size:11px;letter-spacing:2px;padding:4px 6px;margin-bottom:8px;text-align:center;border:1px solid var(--c-primary-dark);}
@@ -127,7 +66,6 @@
   .lateral-marker{position:absolute;top:0;bottom:0;width:8px;background:var(--c-primary);left:50%;margin-left:-4px;transition:left 0.05s, background 0.15s;}
   .lateral-marker.warn{background:#cc8800;}
   .lateral-marker.danger{background:#cc0000;}
-
   .settings-panel{display:none;margin-top:10px;background:#d4d0c8;border:2px solid;border-color:#ffffff #808080 #808080 #ffffff;padding:10px;}
   .settings-panel.open{display:block;}
   .settings-title{background:var(--c-primary);color:#fff;font-size:11px;letter-spacing:2px;padding:4px 6px;margin-bottom:10px;text-align:center;border:1px solid var(--c-primary-dark);}
@@ -140,23 +78,19 @@
   .theme-buttons{display:flex;gap:4px;margin-top:6px;}
   .theme-buttons button{flex:1;font-size:10px !important;padding:5px 2px !important;}
   .theme-btn.active{background:var(--c-primary) !important;color:#ffffff !important;}
-
   .settings-check{display:flex;align-items:center;gap:8px;padding:6px 8px;background:#ffffff;border:1px solid var(--c-primary);cursor:pointer;user-select:none;}
   .settings-check input[type=checkbox]{-webkit-appearance:none!important;appearance:none!important;width:20px;height:20px;background:#ffffff;border:2px solid var(--c-primary)!important;position:relative;cursor:pointer;margin:0;outline:none;flex-shrink:0;}
   .settings-check input[type=checkbox]:checked::after{content:'';position:absolute;top:2px;left:5px;width:6px;height:11px;border:solid var(--c-primary);border-width:0 3px 3px 0;transform:rotate(45deg);}
   .settings-check span{font-size:11px;color:var(--c-primary);letter-spacing:1px;}
-
   .derail-overlay{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,0.88);padding:10px 8px;text-align:center;color:#ff3030;line-height:1.5;z-index:100;display:none;}
   .derail-overlay.active{display:block;}
   .derail-overlay .big{font-size:14px;letter-spacing:3px;margin-bottom:4px;}
   .derail-overlay .small{font-size:10px;color:#ffffff;letter-spacing:1px;}
-
   .level-complete-overlay{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);display:none;align-items:center;justify-content:center;flex-direction:column;z-index:110;color:var(--c-accent);}
   .level-complete-overlay.active{display:flex;}
   .level-complete-overlay .big{font-size:20px;letter-spacing:4px;margin-bottom:8px;text-align:center;padding:0 10px;}
   .level-complete-overlay .small{font-size:12px;color:#fff;margin-bottom:14px;text-align:center;padding:0 10px;}
   .level-complete-overlay button{font-size:12px !important;padding:6px 14px !important;}
-
   .level-menu-modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);display:none;align-items:center;justify-content:center;z-index:1000;}
   .level-menu-modal.open{display:flex;}
   .level-menu-window{background:#d4d0c8;border:2px solid;border-color:#ffffff #808080 #808080 #ffffff;padding:2px;max-width:520px;width:92%;max-height:85vh;display:flex;flex-direction:column;}
@@ -169,10 +103,8 @@
   .level-btn .lvl-name{font-size:7px;margin-top:2px;text-transform:uppercase;}
   .endless-btn{width:100%;background:#cc0000 !important;color:#ffffff !important;border:2px solid #660000 !important;padding:8px !important;font-size:12px !important;letter-spacing:2px;cursor:pointer;}
   .endless-btn:hover{background:#ff0000 !important;}
-
   .mws-titlebar{background:var(--c-primary);color:#fff;padding:5px 8px;font-size:11px;letter-spacing:2px;display:flex;justify-content:space-between;align-items:center;}
   .mws-close{background:#d4d0c8 !important;color:#000 !important;border:1px solid #000 !important;padding:0 6px !important;font-size:11px !important;min-width:20px;}
-
   .ultra-badge{display:inline-block;background:#cc0000 !important;color:#fff !important;font-size:9px !important;padding:2px 6px !important;letter-spacing:1px;margin-left:6px;}
 </style>
 </head>
@@ -186,9 +118,7 @@
       <span>СТРЕЛКА: <b id="forkIndicator">—</b></span>
       <span>УКЛОН: <b id="slopeIndicator">0°</b></span>
       <span>ЦЕЛЬ: <b id="goalIndicator">—</b></span>
-      <span class="hud-right">
-        <button id="mwsBtn" class="hud-mws-btn">[michael's web services]</button>
-      </span>
+      <span class="hud-right"><button id="mwsBtn" class="hud-mws-btn">[michael's web services]</button></span>
     </div>
     <div class="screen">
       <canvas id="cv"></canvas>
@@ -199,11 +129,8 @@
         <div class="minimap-label" id="minimapLabel">M — КАРТА</div>
       </div>
       <div class="explosion-flash" id="explosionFlash"></div>
-      <!-- Тоша кот-помощник -->
       <div class="tosha-panel" id="toshaPanel">
-        <div class="tosha-cat-wrap">
-          <canvas id="toshaCanvas" width="48" height="48"></canvas>
-        </div>
+        <div class="tosha-cat-wrap"><canvas id="toshaCanvas" width="48" height="48"></canvas></div>
         <div class="tosha-bubble">
           <div class="tosha-name">ТОША</div>
           <div class="tosha-msg" id="toshaMsg">Привет!</div>
@@ -292,7 +219,6 @@
     </div>
   </div>
 </div>
-
 <div class="level-menu-modal" id="levelMenuModal">
   <div class="level-menu-window">
     <div class="mws-titlebar">
@@ -305,7 +231,6 @@
     </div>
   </div>
 </div>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function () {
@@ -339,11 +264,12 @@
     maxWreckAngVel: 15
   };
 
+  /* ФИКС №6: усиленные фланцы */
   const RAIL = {
     maxFlangeGap: 0.45,
-    flangeStiffness: 15.0,
-    flangeNonlinear: 3.0,
-    flangeDamping: 6.0
+    flangeStiffness: 80.0,
+    flangeNonlinear: 12.0,
+    flangeDamping: 8.0
   };
 
   const COUPLER = { rest: 0.0, y: 1.0, iterations: 8, posFactor: 0.5, velFactor: 0.5 };
@@ -352,7 +278,7 @@
   const TERRAIN_STEP = CFG.terrainSize / CFG.terrainSeg;
   const PRE_COUNT = CFG.preSteps;
   const DEPOT_ZONE = { x: 0, z: -8, r: 18 };
-  const UNLOCK_DISTANCE = 100;   // NEW: 100м → открыть уровни
+  const UNLOCK_DISTANCE = 100;
 
   /* ================== БИОМЫ ================== */
   const BIOMES = {
@@ -586,9 +512,10 @@
     pathPoints.push({ x: 0, y: terrainMeshHeight(0, 0), z: 0, angle: 0, dist: 0 });
     pathGen = { x: 0, z: 0, angle: 0, mode: 'straight', modeStepsLeft: 22, curveDir: 1, curveRate: 0.008 };
     pathEndDist = level.length;
-    for (let i = 0; i < 600; i++) {
+    // генерируем с запасом, чтобы детуры влезли
+    for (let i = 0; i < 800; i++) {
       generatePathPoint();
-      if (pathPoints[pathPoints.length - 1].dist >= level.length + 100) break;
+      if (pathPoints[pathPoints.length - 1].dist >= level.length + 200) break;
     }
   }
 
@@ -680,6 +607,7 @@
   const chunkGroup = new THREE.Group();
   scene.add(chunkGroup);
   const chunks = new Map();
+  let _forkTrapFired = new Set();
 
   function createFork(startDist, isTrap) {
     const forkLen = 55;
@@ -693,7 +621,9 @@
       const dist = startDist + i * CFG.pathStep;
       const mainPos = interpFromArray(pathPoints, dist);
       const t = i / steps;
-      const offset = Math.sin(t * Math.PI) * maxOffset * side;
+      /* ФИКС №1: sin²(t·π) — производная на концах = 0, стыковка гладкая */
+      const s = Math.sin(t * Math.PI);
+      const offset = s * s * maxOffset * side;
       const perpX = Math.cos(mainPos.angle);
       const perpZ = -Math.sin(mainPos.angle);
       const tx = mainPos.x + perpX * offset;
@@ -740,9 +670,7 @@
     forks.push(fork);
     updateForkMarker(fork);
 
-    if (isTrap) {
-      buildTrapBarrier(fork);
-    }
+    if (isTrap) buildTrapBarrier(fork);
 
     for (const [c, chunk] of chunks) {
       if (chunk.endDist >= fork.startDist - 5 && chunk.startDist <= fork.endDist + 5) {
@@ -764,7 +692,6 @@
     const pos = getBranchPos(fork, fork.trapEndDist, trapChoice);
     const cy = terrainMeshHeight(pos.x, pos.z);
     const perpX = Math.cos(pos.angle), perpZ = -Math.sin(pos.angle);
-
     const redMat = new THREE.MeshLambertMaterial({ color: 0xff0000 });
     const whiteMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
     const darkMat = new THREE.MeshLambertMaterial({ color: 0x333333 });
@@ -800,16 +727,6 @@
     signPlate.position.set(pos.x + perpX * 3.2, cy + 3.6, pos.z + perpZ * 3.2);
     structureGroup.add(signPlate);
 
-    /* ============================================================
-       FIX: БАРЬЕР БОЛЬШЕ НЕ РЕГИСТРИРУЕТ HITBOX.
-       Раньше barrier имел хитбокс 4.8×2.5×0.6 — он был слишком
-       широкий. Развилка отводит детур всего на 3.5-5м, поэтому
-       барьер (half-width 2.4м) задевал ХИТБОКС ВАГОНА (2.2+0.45)
-       даже на безопасной ветке → поезд взрывался на ЛЮБОЙ стрелке.
-       Теперь детонация происходит через checkForkTraps() по
-       trainDist: только если choice !== safeChoice, только в
-       узком окне у trapEndDist. Визуальный барьер остаётся.
-       ============================================================ */
     fork.barrierPos = { x: pos.x, y: cy, z: pos.z, angle: pos.angle };
   }
 
@@ -823,11 +740,13 @@
     fork.switchLight.material.color.setHex(onSafe ? 0x00ff00 : 0xff0000);
   }
 
+  /* ФИКС №3: нельзя переключить стрелку под поездом */
   function toggleNextFork() {
     if (state.gameOver || state.paused) return;
     let target = null;
     for (const f of forks) {
-      if (f.startDist > state.trainDist - 5) {
+      if (state.trainDist >= f.startDist - 2 && state.trainDist <= f.endDist) continue;
+      if (f.startDist > state.trainDist + 2) {
         if (!target || f.startDist < target.startDist) target = f;
       }
     }
@@ -852,13 +771,33 @@
     return interpFromArray(pathPoints, dist);
   }
 
+  /* ФИКС-доп: клэмп кривизны от одиночных скачков */
   function getCurrentCurvature() {
     const now = getPathPos(state.trainDist);
     const next = getPathPos(state.trainDist + CFG.pathStep);
     let diff = next.angle - now.angle;
     while (diff > Math.PI) diff -= 2 * Math.PI;
     while (diff < -Math.PI) diff += 2 * Math.PI;
+    const MAX_CURV = 0.12;
+    if (diff >  MAX_CURV) diff =  MAX_CURV;
+    if (diff < -MAX_CURV) diff = -MAX_CURV;
     return diff;
+  }
+
+  /* ФИКС №4: детонация ловушек */
+  function checkForkTraps() {
+    for (const fork of forks) {
+      if (!fork.isTrap) continue;
+      if (_forkTrapFired.has(fork)) continue;
+      const trapChoice = 1 - fork.safeChoice;
+      const inTrap = fork.choice === trapChoice;
+      const atZone = state.trainDist >= fork.trapEndDist - 3
+                  && state.trainDist <= fork.trapEndDist + 3;
+      if (inTrap && atZone) {
+        _forkTrapFired.add(fork);
+        if (!state.gameOver) triggerExplosion('ВЗРЫВ: ПОЕЗД НА ЛОВУШКЕ');
+      }
+    }
   }
 
   /* ================== СТРУКТУРЫ ================== */
@@ -946,7 +885,6 @@
         if (!conflict) buildTunnelStructure(dist);
       }
     }
-
     const archCount = level.features.filter(f => f === 'arch').length;
     const archInterval = 90 - archCount * 15;
     for (let dist = 60; dist < pathEndDist - 40; dist += archInterval) {
@@ -967,7 +905,6 @@
     const W = 8, H = 5, L = 28;
     const dirX = Math.sin(angle), dirZ = Math.cos(angle);
     const perpX = Math.cos(angle), perpZ = -Math.sin(angle);
-
     for (const sign of [-1, 1]) {
       const wx = pos.x + perpX * sign * W / 2;
       const wz = pos.z + perpZ * sign * W / 2;
@@ -985,18 +922,11 @@
     rear.rotation.y = angle;
     structureGroup.add(rear);
     registerHitbox(rpx, cy + H / 2, rpz, W, H, 0.5, angle, { name: 'СТЕНА ДЕПО' });
-
     const roof = new THREE.Mesh(new THREE.BoxGeometry(W + 0.6, 0.4, L + 0.6), roofMat);
     roof.position.set(pos.x, cy + H + 0.2, pos.z);
     roof.rotation.y = angle;
     roof.castShadow = true;
     structureGroup.add(roof);
-
-    const archTop = new THREE.Mesh(new THREE.BoxGeometry(W, 0.9, 0.6), wallMat);
-    archTop.position.set(pos.x + dirX * L / 2, cy + H - 0.4, pos.z + dirZ * L / 2);
-    archTop.rotation.y = angle;
-    structureGroup.add(archTop);
-
     const sign = new THREE.Mesh(new THREE.BoxGeometry(4, 1, 0.2), new THREE.MeshBasicMaterial({ color: 0xffe14a }));
     sign.position.set(pos.x + dirX * (L / 2 + 0.4), cy + H + 1.4, pos.z + dirZ * (L / 2 + 0.4));
     sign.rotation.y = angle;
@@ -1129,14 +1059,6 @@
       wall.castShadow = true; wall.receiveShadow = true;
       structureGroup.add(wall);
       registerHitbox(wx, base + wallH / 2, wz, w, wallH, d, 0, { name: 'СТЕНА ЗАМКА' });
-      const teethCount = Math.max(4, Math.round(w + d));
-      for (let i = 0; i < teethCount; i++) {
-        const t = i / (teethCount - 1) - 0.5;
-        const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.2, 0.8), wallMat);
-        if (w > d) tooth.position.set(wx + t * w, base + wallH + 0.6, wz);
-        else tooth.position.set(wx, base + wallH + 0.6, wz + t * d);
-        structureGroup.add(tooth);
-      }
     }
     for (const [dx, dz] of [[wallSize / 2, wallSize / 2], [-wallSize / 2, wallSize / 2], [wallSize / 2, -wallSize / 2], [-wallSize / 2, -wallSize / 2]]) {
       const tx = cx + dx, tz = cz + dz;
@@ -1324,15 +1246,12 @@
     const startDist = pts[0].dist;
     const endDist = pts[pts.length - 1].dist;
     const group = new THREE.Group();
-
     buildTrackSegment(pts, group, startDist, endDist);
-
     for (const fork of forks) {
       if (fork.endDist < startDist - 2 || fork.startDist > endDist + 2) continue;
       const detPts = fork.detour.filter(p => p.dist >= startDist - 1 && p.dist <= endDist + 1);
       if (detPts.length >= 2) buildTrackSegment(detPts, group, startDist, endDist);
     }
-
     buildTreesInRange(pts, group, startDist, endDist);
     chunkGroup.add(group);
     chunks.set(chunkIdx, { group, startDist, endDist });
@@ -1512,7 +1431,10 @@
     const halfW = 0.7;
     const hl = terrainMeshHeight(wx + perpX * halfW, wz + perpZ * halfW);
     const hr = terrainMeshHeight(wx - perpX * halfW, wz - perpZ * halfW);
-    const roll = Math.atan2(hr - hl, 2 * halfW);
+    /* ФИКС: знак крена — hl стоит на +perp (справа), hr на -perp (слева).
+       Чтобы поезд кренился ВНИЗ по склону (вправо при левом-высоком),
+       нужен знак (hl - hr), а не (hr - hl). */
+    const roll = Math.atan2(hl - hr, 2 * halfW);
     _trainUp.set(0, 1, 0);
     _trainUp.applyAxisAngle(_trainForward, roll);
     _trainRight.crossVectors(_trainUp, _trainForward).normalize();
@@ -1779,7 +1701,7 @@
     currentLevel: 0, levelComplete: false,
     ultraMode: false, derailEnabled: true,
     endlessMode: true,
-    levelsUnlocked: false     // NEW: блокировка уровней до 100м
+    levelsUnlocked: false
   };
 
   const explosionParticles = [];
@@ -1814,7 +1736,7 @@
     if (state.speed > hardCap) state.speed = hardCap;
   }
 
-  /* ================== ЛАТЕРАЛЬНАЯ ФИЗИКА ================== */
+  /* ФИКС №2: полная латеральная физика */
   function updateLateralPhysics(dt) {
     if (!state.derailEnabled) {
       state.lateralOffset *= 0.9; state.lateralVel *= 0.9; return;
@@ -1827,992 +1749,601 @@
     const hRight = terrainMeshHeight(pos.x + perpX * halfW, pos.z + perpZ * halfW);
     const hLeft  = terrainMeshHeight(pos.x - perpX * halfW, pos.z - perpZ * halfW);
     const roll = Math.atan2(hLeft - hRight, 2 * halfW);
-    const a_gravity_lateral = PHYS.gravity * Math.sin(roll);
-    const ratio = state.lateralOffset / RAIL.maxFlangeGap;
-    const stiffness = RAIL.flangeStiffness * (1 + RAIL.flangeNonlinear * ratio * ratio);
-    const a_spring = -state.lateralOffset * stiffness;
-    const a_damping = -state.lateralVel * RAIL.flangeDamping;
-    const a_lat = a_centrifugal + a_gravity_lateral + a_spring + a_damping;
-    state.lateralVel += a_lat * dt;
+    const a_gravity_lat = PHYS.gravity * Math.sin(roll);
+
+    const maxGap = RAIL.maxFlangeGap;
+    let a_flange = 0;
+    const off = state.lateralOffset;
+    if (Math.abs(off) > maxGap * 0.3) {
+      const depth = Math.abs(off) - maxGap * 0.3;
+      const sign = -Math.sign(off);
+      a_flange = sign * (RAIL.flangeStiffness * depth
+                       + RAIL.flangeNonlinear * depth * depth);
+    }
+
+    state.lateralVel += (a_centrifugal + a_gravity_lat + a_flange) * dt;
+    state.lateralVel *= Math.exp(-RAIL.flangeDamping * dt);
     state.lateralOffset += state.lateralVel * dt;
-    if (Math.abs(state.lateralOffset) > RAIL.maxFlangeGap) {
-      triggerDerail('СХОД С РЕЛЬСОВ (ЦЕНТРОБЕЖНАЯ)');
+
+    if (Math.abs(state.lateralOffset) > maxGap && state.speed > 0.5) {
+      if (!state.gameOver) {
+        const byCentrifugal = Math.abs(a_centrifugal) > Math.abs(a_gravity_lat);
+        triggerDerail(byCentrifugal ? 'ЦЕНТРОБЕЖНАЯ СИЛА НА ПОВОРОТЕ' : 'КРЕН ОТ УКЛОНА');
+      }
+      state.lateralOffset = Math.sign(state.lateralOffset) * maxGap;
+      state.lateralVel = 0;
     }
   }
 
-  /* ================== СХОД / ВЗРЫВ ================== */
-  function triggerDerail(reasonPrefix) {
+  /* ================== ТРИГГЕРЫ ================== */
+  function triggerExplosion(reason) {
     if (state.gameOver) return;
     state.gameOver = true;
-    state.gameOverTime = 0;
-    state.overlayShown = false;
-    state.isExplosion = false;
-    const speedAtDerail = state.speed;
-    const lateralVel = state.lateralVel;
-    for (let i = 0; i < trainCars.length; i++) {
-      const car = trainCars[i];
-      if (!car.onRail) continue;
-      const dist = state.trainDist - car.index * CAR.L;
-      const pos = getPathPos(dist);
-      const ahead = getPathPos(dist + 1);
-      let dirX = ahead.x - pos.x, dirZ = ahead.z - pos.z;
-      const len = Math.hypot(dirX, dirZ) || 1;
-      dirX /= len; dirZ /= len;
-      const perpX = Math.cos(pos.angle), perpZ = -Math.sin(pos.angle);
-      car.onRail = false;
-      car.inDerail = true;
-      car.settled = false;
-      car.vel.set(
-        dirX * speedAtDerail + perpX * lateralVel, 0,
-        dirZ * speedAtDerail + perpZ * lateralVel
-      );
-      car.angVel.set(0, 0, 0);
-    }
-    state.gameOverReason = reasonPrefix + ' (' + Math.round(speedAtDerail * 3.6) + ' КМ/Ч) · НАЖМИ R';
-    updateConsistStrip();
-  }
-
-  function triggerExplosion(reasonPrefix) {
-    if (state.gameOver) return;
-    state.gameOver = true;
-    state.gameOverTime = 0;
-    state.overlayShown = false;
+    state.gameOverReason = reason;
+    state.gameOverTime = performance.now();
     state.isExplosion = true;
-
-    const pos = getPathPos(state.trainDist);
-    const bx = pos.x, bz = pos.z;
-
-    for (let i = 0; i < trainCars.length; i++) {
-      const car = trainCars[i];
-      if (car.settled && !car.onRail) continue;
-      const dx = car.mesh.position.x - bx;
-      const dz = car.mesh.position.z - bz;
-      const d = Math.hypot(dx, dz) + 0.4;
-      const speedOut = 14 + Math.random() * 14;
-      const up = 6 + Math.random() * 9;
-      car.onRail = false;
-      car.inDerail = true;
-      car.settled = false;
-      car.vel.set(
-        (dx / d) * speedOut + (Math.random() - 0.5) * 8,
-        up,
-        (dz / d) * speedOut + (Math.random() - 0.5) * 8
-      );
-      car.angVel.set(
-        (Math.random() - 0.5) * 6,
-        (Math.random() - 0.5) * 6,
-        (Math.random() - 0.5) * 6
-      );
-    }
-
-    for (let i = 0; i < 24; i++) {
-      const p = new THREE.Mesh(
-        new THREE.BoxGeometry(0.4, 0.4, 0.4),
-        new THREE.MeshBasicMaterial({ color: Math.random() < 0.5 ? 0xff6600 : 0xffff00 })
-      );
-      p.position.set(bx, pos.y + 1.5, bz);
-      scene.add(p);
-      const ang = Math.random() * Math.PI * 2;
-      const spd = 5 + Math.random() * 12;
-      explosionParticles.push({
-        mesh: p,
-        vel: new THREE.Vector3(Math.cos(ang) * spd, 4 + Math.random() * 8, Math.sin(ang) * spd),
-        life: 1.2 + Math.random() * 1.0, maxLife: 2.2
-      });
-    }
-
+    state.paused = false;
     const flash = document.getElementById('explosionFlash');
     flash.style.opacity = '1';
-    setTimeout(() => { flash.style.opacity = '0'; }, 450);
-
-    state.gameOverReason = reasonPrefix + ' · ВЗРЫВ · НАЖМИ R';
-    updateConsistStrip();
+    setTimeout(() => { flash.style.opacity = '0'; }, 400);
+    spawnExplosionParticles();
+    for (const car of trainCars) {
+      if (car.onRail) {
+        car.onRail = false;
+        car.inDerail = true;
+        car.settled = false;
+        const pos = getPathPos(state.trainDist - car.index * CAR.L);
+        car.vel.set(
+          Math.sin(pos.angle) * state.speed * 0.7 + (Math.random() - 0.5) * 8,
+          3 + Math.random() * 5,
+          Math.cos(pos.angle) * state.speed * 0.7 + (Math.random() - 0.5) * 8
+        );
+        car.angVel.set((Math.random() - 0.5) * 3, (Math.random() - 0.5) * 3, (Math.random() - 0.5) * 3);
+      }
+    }
+    setTimeout(() => {
+      document.getElementById('derailOverlay').classList.add('active');
+      document.getElementById('derailBig').textContent = '💥 ВЗРЫВ';
+      document.getElementById('derailReason').textContent = reason;
+    }, 400);
   }
 
-  function checkForkTraps() {
-    for (const fork of forks) {
-      if (!fork.isTrap) continue;
-      if (state.trainDist < fork.startDist || state.trainDist > fork.endDist + 5) continue;
-      const onSafe = fork.choice === fork.safeChoice;
-      if (!onSafe && state.trainDist > fork.trapEndDist - 0.5) {
-        if (!state.gameOver) triggerExplosion('ВРЕЗАЛСЯ В БАРЬЕР');
-        return;
+  function triggerDerail(reason) {
+    if (state.gameOver) return;
+    state.gameOver = true;
+    state.gameOverReason = reason;
+    state.gameOverTime = performance.now();
+    state.isExplosion = false;
+    state.paused = false;
+    for (const car of trainCars) {
+      if (car.onRail) {
+        car.onRail = false;
+        car.inDerail = true;
+        car.settled = false;
+        const pos = getPathPos(state.trainDist - car.index * CAR.L);
+        car.vel.set(
+          Math.sin(pos.angle) * state.speed * 0.8,
+          2,
+          Math.cos(pos.angle) * state.speed * 0.8
+        );
+        car.angVel.set((Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2);
       }
+    }
+    document.getElementById('derailOverlay').classList.add('active');
+    document.getElementById('derailBig').textContent = 'СХОД С РЕЛЬСОВ';
+    document.getElementById('derailReason').textContent = reason;
+  }
+
+  function spawnExplosionParticles() {
+    const pos = getPathPos(state.trainDist);
+    const baseY = terrainMeshHeight(pos.x, pos.z);
+    for (let i = 0; i < 30; i++) {
+      const p = new THREE.Mesh(
+        new THREE.BoxGeometry(0.3, 0.3, 0.3),
+        new THREE.MeshBasicMaterial({ color: i % 2 ? 0xff8800 : 0xffdd00, transparent: true, opacity: 1 })
+      );
+      p.position.set(pos.x, baseY + 1, pos.z);
+      scene.add(p);
+      explosionParticles.push({
+        mesh: p,
+        vel: new THREE.Vector3((Math.random() - 0.5) * 20, Math.random() * 15 + 5, (Math.random() - 0.5) * 20),
+        life: 1.5 + Math.random()
+      });
     }
   }
 
-  function updateExplosionParticles(dt) {
+  function updateParticles(dt) {
     for (let i = explosionParticles.length - 1; i >= 0; i--) {
       const p = explosionParticles[i];
-      p.vel.y -= 12 * dt;
+      p.life -= dt;
+      if (p.life <= 0) {
+        scene.remove(p.mesh);
+        p.mesh.geometry.dispose();
+        explosionParticles.splice(i, 1);
+        continue;
+      }
+      p.vel.y -= 9.8 * dt;
       p.mesh.position.x += p.vel.x * dt;
       p.mesh.position.y += p.vel.y * dt;
       p.mesh.position.z += p.vel.z * dt;
-      p.mesh.rotation.x += 3 * dt;
-      p.mesh.rotation.y += 4 * dt;
-      p.life -= dt;
-      const s = Math.max(0.1, p.life / p.maxLife);
-      p.mesh.scale.setScalar(s);
-      const gy = terrainMeshHeight(p.mesh.position.x, p.mesh.position.z);
-      if (p.life <= 0 || p.mesh.position.y < gy) {
-        scene.remove(p.mesh);
-        p.mesh.geometry.dispose();
-        p.mesh.material.dispose();
-        explosionParticles.splice(i, 1);
-      }
-    }
-  }
-
-  /* ================== РУЧНОЕ ОТЦЕПЛЕНИЕ ================== */
-  function detachCarUncouple(car) {
-    if (!car.onRail) return;
-    const dist = state.trainDist - car.index * CAR.L;
-    const pos = getPathPos(dist);
-    const ahead = getPathPos(dist + 1);
-    let dirX = ahead.x - pos.x, dirZ = ahead.z - pos.z;
-    const len = Math.hypot(dirX, dirZ) || 1;
-    dirX /= len; dirZ /= len;
-    car.onRail = false;
-    car.inDerail = false;
-    car.settled = false;
-    car.vel.set(dirX * state.speed, 0, dirZ * state.speed);
-    car.angVel.set(0, 0, 0);
-  }
-
-  function uncoupleFrom(index) {
-    if (state.paused || state.gameOver) return;
-    for (let i = index; i < 5; i++) {
-      if (trainCars[i].onRail) detachCarUncouple(trainCars[i]);
-    }
-    if (!trainCars[0].onRail) {
-      state.gameOver = true;
-      state.gameOverTime = 0;
-      state.overlayShown = false;
-      state.isExplosion = false;
-      state.gameOverReason = 'ОТЦЕПЛЕН ГОЛОВНОЙ ВАГОН · НАЖМИ R';
-    }
-    updateConsistStrip();
-  }
-
-  /* ================== ОБНОВЛЕНИЕ ПОЕЗДА ================== */
-  function updateTrain(dt) {
-    for (const car of trainCars) { if (car.onRail) positionCarOnRail(car); }
-    for (const car of trainCars) { if (!car.onRail && !car.settled) integrateCar(car, dt); }
-    solveAllCouplers(dt);
-    resolveCarCollisions();
-    if (!state.gameOver) checkStructureCollisions();
-
-    for (const car of trainCars) {
-      if (!car.onRail) {
-        const contacts = applyTerrainConstraint(car, dt);
-        if (!car.settled && contacts >= 4 && car.vel.lengthSq() < 0.02 && car.angVel.lengthSq() < 0.02) {
-          const cx = car.mesh.position.x, cz = car.mesh.position.z;
-          const eps = 0.5;
-          const hx = (terrainHeight(cx + eps, cz) - terrainHeight(cx - eps, cz)) / (2 * eps);
-          const hz = (terrainHeight(cx, cz + eps) - terrainHeight(cx, cz - eps)) / (2 * eps);
-          if (Math.hypot(hx, hz) < PHYS.terrainSlopeSettle) {
-            car.settled = true; car.vel.set(0, 0, 0); car.angVel.set(0, 0, 0);
-          }
-        }
-      }
+      p.mesh.material.opacity = Math.min(1, p.life);
     }
   }
 
   /* ================== КАМЕРА ================== */
-  const camDir  = new THREE.Vector3(0, 0, 1);
-  const camPos  = new THREE.Vector3();
-  const camLook = new THREE.Vector3();
-
-  function snapCamera() {
-    const pos = getPathPos(0);
-    const dx = Math.sin(pos.angle), dz = Math.cos(pos.angle);
-    camDir.set(dx, 0, dz);
-    camPos.set(pos.x - dx * CFG.camBack, pos.y + CFG.camHeight, pos.z - dz * CFG.camBack);
-    camLook.set(pos.x + dx * CFG.camLookAhead, pos.y + 1.0, pos.z + dz * CFG.camLookAhead);
-    camera.position.copy(camPos);
-    camera.lookAt(camLook);
-  }
-
-  function getWreckCenter() {
-    let cx = 0, cy = 0, cz = 0, count = 0;
-    for (const car of trainCars) {
-      if (car.inDerail) { cx += car.mesh.position.x; cy += car.mesh.position.y; cz += car.mesh.position.z; count++; }
-    }
-    if (count === 0) return null;
-    return { x: cx / count, y: cy / count, z: cz / count };
-  }
+  const camTargetPos = new THREE.Vector3();
+  const camTargetLook = new THREE.Vector3();
+  let cameraInitialized = false;
 
   function updateCamera(dt) {
-    if (state.gameOver && state.gameOverTime > 0.3) {
-      const wc = getWreckCenter();
-      if (wc) {
-        const specX = wc.x - 15, specY = wc.y + 12, specZ = wc.z - 15;
-        const k = 1 - Math.exp(-1.5 * dt);
-        camPos.x += (specX - camPos.x) * k;
-        camPos.y += (specY - camPos.y) * k;
-        camPos.z += (specZ - camPos.z) * k;
-        camLook.x += (wc.x - camLook.x) * k;
-        camLook.y += (wc.y + 1 - camLook.y) * k;
-        camLook.z += (wc.z - camLook.z) * k;
-        camera.position.copy(camPos);
-        camera.lookAt(camLook);
-        return;
-      }
-    }
     const pos = getPathPos(state.trainDist);
-    const dx = Math.sin(pos.angle), dz = Math.cos(pos.angle);
-    const kDir = 1 - Math.exp(-CFG.camLerpDir * dt);
-    camDir.x += (dx - camDir.x) * kDir;
-    camDir.z += (dz - camDir.z) * kDir;
-    const dlen = Math.hypot(camDir.x, camDir.z) || 1;
-    const cdx = camDir.x / dlen, cdz = camDir.z / dlen;
-    const kPos = 1 - Math.exp(-CFG.camLerpPos * dt);
-    camPos.x += ((pos.x - cdx * CFG.camBack) - camPos.x) * kPos;
-    camPos.y += ((pos.y + CFG.camHeight) - camPos.y) * kPos;
-    camPos.z += ((pos.z - cdz * CFG.camBack) - camPos.z) * kPos;
-    const kLook = 1 - Math.exp(-CFG.camLerpLook * dt);
-    camLook.x += ((pos.x + cdx * CFG.camLookAhead) - camLook.x) * kLook;
-    camLook.y += ((pos.y + 1.0) - camLook.y) * kLook;
-    camLook.z += ((pos.z + cdz * CFG.camLookAhead) - camLook.z) * kLook;
-    camera.position.copy(camPos);
-    camera.lookAt(camLook);
-  }
-
-  /* ================== МИНИ-КАРТА ================== */
-  const minimapEl = document.getElementById('minimap');
-  const minimapCanvas = document.getElementById('minimapCanvas');
-  const minimapCtx = minimapCanvas.getContext('2d');
-
-  function drawMinimap() {
-    const w = minimapCanvas.width, h = minimapCanvas.height;
-    if (w === 0 || h === 0) return;
-    const b = BIOMES[terrainParams.biome] || BIOMES.green;
-    minimapCtx.fillStyle = '#' + b.ground.toString(16).padStart(6, '0');
-    minimapCtx.fillRect(0, 0, w, h);
-    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
-    for (const p of pathPoints) {
-      if (p.dist < -20 || p.dist > pathEndDist + 50) continue;
-      if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
-      if (p.z < minZ) minZ = p.z; if (p.z > maxZ) maxZ = p.z;
-    }
-    if (!isFinite(minX)) { minX = -100; maxX = 100; minZ = -100; maxZ = 100; }
-    const pad = 8;
-    const spanX = Math.max(maxX - minX, 10), spanZ = Math.max(maxZ - minZ, 10);
-    const scale = Math.min((w - pad * 2) / spanX, (h - pad * 2) / spanZ);
-    const mapX = x => pad + (x - minX) * scale;
-    const mapZ = z => pad + (z - minZ) * scale;
-
-    if (terrainParams.holeRadius > 0) {
-      minimapCtx.fillStyle = '#000';
-      minimapCtx.beginPath();
-      minimapCtx.arc(mapX(terrainParams.holeX), mapZ(terrainParams.holeZ), terrainParams.holeRadius * scale, 0, Math.PI * 2);
-      minimapCtx.fill();
-    }
-    for (const c of terrainParams.cities) {
-      minimapCtx.fillStyle = 'rgba(150,150,150,0.7)';
-      minimapCtx.beginPath();
-      minimapCtx.arc(mapX(c.x), mapZ(c.z), c.r * scale, 0, Math.PI * 2);
-      minimapCtx.fill();
-    }
-    if (terrainParams.castleRadius > 0) {
-      minimapCtx.fillStyle = 'rgba(200,180,180,0.8)';
-      minimapCtx.fillRect(mapX(terrainParams.castleX) - terrainParams.castleRadius * scale / 2, mapZ(terrainParams.castleZ) - terrainParams.castleRadius * scale / 2, terrainParams.castleRadius * scale, terrainParams.castleRadius * scale);
-    }
-    minimapCtx.strokeStyle = '#ffffff';
-    minimapCtx.lineWidth = 2;
-    minimapCtx.beginPath();
-    let started = false;
-    for (const p of pathPoints) {
-      if (p.dist < 0 || p.dist > pathEndDist + 30) continue;
-      const mx = mapX(p.x), mz = mapZ(p.z);
-      if (!started) { minimapCtx.moveTo(mx, mz); started = true; }
-      else minimapCtx.lineTo(mx, mz);
-    }
-    minimapCtx.stroke();
-
-    for (const f of forks) {
-      if (!f.isTrap) continue;
-      minimapCtx.strokeStyle = f.choice === f.safeChoice ? '#00ff00' : '#ff0000';
-      minimapCtx.lineWidth = 2;
-      const p = interpFromArray(pathPoints, f.startDist);
-      minimapCtx.beginPath();
-      minimapCtx.arc(mapX(p.x), mapZ(p.z), 4, 0, Math.PI * 2);
-      minimapCtx.stroke();
-    }
-
-    minimapCtx.fillStyle = '#00ff00';
-    minimapCtx.beginPath();
-    minimapCtx.arc(mapX(0), mapZ(0), 4, 0, Math.PI * 2);
-    minimapCtx.fill();
-
-    const finishPos = interpFromArray(pathPoints, pathEndDist);
-    minimapCtx.fillStyle = '#ff3030';
-    minimapCtx.beginPath();
-    minimapCtx.arc(mapX(finishPos.x), mapZ(finishPos.z), 5, 0, Math.PI * 2);
-    minimapCtx.fill();
-    minimapCtx.strokeStyle = '#ffffff';
-    minimapCtx.lineWidth = 1;
-    minimapCtx.stroke();
-
-    const trainPos = getPathPos(state.trainDist);
-    minimapCtx.fillStyle = '#ffff00';
-    minimapCtx.beginPath();
-    minimapCtx.arc(mapX(trainPos.x), mapZ(trainPos.z), 4, 0, Math.PI * 2);
-    minimapCtx.fill();
-    minimapCtx.strokeStyle = '#000';
-    minimapCtx.lineWidth = 1;
-    minimapCtx.stroke();
-  }
-
-  /* ================== ТОША (кот-помощник + обучение) ================== */
-  const toshaCanvas = document.getElementById('toshaCanvas');
-  const toshaCtx = toshaCanvas.getContext('2d');
-  const toshaMsgEl = document.getElementById('toshaMsg');
-
-  const toshaState = {
-    step: 0,
-    tutorialDone: false,
-    lastMsg: '',
-    manualMsg: null,
-    manualUntil: 0,
-    blinkTimer: 0,
-    blinking: false
-  };
-
-  // Пробуем восстановить туториал из localStorage
-  try {
-    toshaState.tutorialDone = localStorage.getItem('tosha_tutorial_done') === '1';
-  } catch (e) { toshaState.tutorialDone = false; }
-
-  const TUTORIAL_STEPS = [
-    {
-      text: "Привет! Я Тоша 🐱 Твой кот-помощник. Дёрни рычаг тяги вверх — и поедем!",
-      advance: () => state.leverPct > 0.05 || state.trainDist > 5
-    },
-    {
-      text: "Отлично! Не гони на поворотах — сойдёшь с рельсов. Скорость смотри на спидометре.",
-      advance: () => state.trainDist > 30
-    },
-    {
-      text: "Впереди стрелка! Светофор на столбе: 🟢 = путь свободен, 🔴 = барьер и взрыв!",
-      advance: () => state.trainDist > 65
-    },
-    {
-      text: "Если красный — нажми СТРЕЛКА (или клавишу F), чтобы переключить путь до подъезда!",
-      advance: () => state.trainDist > 95
-    },
-    {
-      text: "🎉 100 метров! УРОВНИ ОТКРЫТЫ! Жми УРОВНИ для выбора из 20 или продолжай бесконечный!",
-      advance: () => state.trainDist > 120
-    }
-  ];
-
-  function setToshaText(text) {
-    if (toshaState.lastMsg === text) return;
-    toshaState.lastMsg = text;
-    toshaMsgEl.textContent = text;
-  }
-
-  function setToshaManual(text, holdMs) {
-    toshaState.manualMsg = text;
-    toshaState.manualUntil = performance.now() + (holdMs || 3000);
-  }
-
-  function drawToshaCat(blinking) {
-    toshaCtx.clearRect(0, 0, 48, 48);
-    // Уши
-    toshaCtx.fillStyle = '#d89838';
-    toshaCtx.beginPath();
-    toshaCtx.moveTo(10, 20); toshaCtx.lineTo(14, 6); toshaCtx.lineTo(20, 20); toshaCtx.fill();
-    toshaCtx.beginPath();
-    toshaCtx.moveTo(28, 20); toshaCtx.lineTo(34, 6); toshaCtx.lineTo(38, 20); toshaCtx.fill();
-    // Голова
-    toshaCtx.fillStyle = '#e8a850';
-    toshaCtx.fillRect(8, 14, 32, 28);
-    // Внутренние уши
-    toshaCtx.fillStyle = '#ffbbaa';
-    toshaCtx.beginPath();
-    toshaCtx.moveTo(13, 18); toshaCtx.lineTo(15, 10); toshaCtx.lineTo(18, 18); toshaCtx.fill();
-    toshaCtx.beginPath();
-    toshaCtx.moveTo(30, 18); toshaCtx.lineTo(33, 10); toshaCtx.lineTo(35, 18); toshaCtx.fill();
-    // Полоски
-    toshaCtx.fillStyle = '#c08820';
-    toshaCtx.fillRect(18, 15, 2, 6);
-    toshaCtx.fillRect(28, 15, 2, 6);
-    // Глаза
-    if (blinking) {
-      toshaCtx.fillStyle = '#000';
-      toshaCtx.fillRect(14, 26, 6, 2);
-      toshaCtx.fillRect(28, 26, 6, 2);
+    const ahead = getPathPos(state.trainDist + 20);
+    const perpX = Math.cos(pos.angle), perpZ = -Math.sin(pos.angle);
+    const camX = pos.x - Math.sin(pos.angle) * CFG.camBack + perpX * state.lateralOffset;
+    const camZ = pos.z - Math.cos(pos.angle) * CFG.camBack + perpZ * state.lateralOffset;
+    const camY = terrainMeshHeight(camX, camZ) + CFG.camHeight;
+    camTargetPos.set(camX, camY, camZ);
+    camTargetLook.set(
+      ahead.x + perpX * state.lateralOffset,
+      terrainMeshHeight(ahead.x, ahead.z) + 2,
+      ahead.z + perpZ * state.lateralOffset
+    );
+    if (!cameraInitialized) {
+      camera.position.copy(camTargetPos);
+      cameraInitialized = true;
     } else {
-      toshaCtx.fillStyle = '#000';
-      toshaCtx.fillRect(15, 24, 4, 4);
-      toshaCtx.fillRect(29, 24, 4, 4);
-      toshaCtx.fillStyle = '#fff';
-      toshaCtx.fillRect(16, 25, 1, 1);
-      toshaCtx.fillRect(30, 25, 1, 1);
+      camera.position.lerp(camTargetPos, 1 - Math.exp(-CFG.camLerpPos * dt));
     }
-    // Нос
-    toshaCtx.fillStyle = '#ff9999';
-    toshaCtx.fillRect(22, 30, 4, 3);
-    // Рот
-    toshaCtx.strokeStyle = '#000';
-    toshaCtx.lineWidth = 1;
-    toshaCtx.beginPath();
-    toshaCtx.moveTo(24, 33); toshaCtx.lineTo(24, 36);
-    toshaCtx.moveTo(24, 36); toshaCtx.lineTo(21, 38);
-    toshaCtx.moveTo(24, 36); toshaCtx.lineTo(27, 38);
-    toshaCtx.stroke();
-    // Усы
-    toshaCtx.beginPath();
-    toshaCtx.moveTo(4, 32); toshaCtx.lineTo(14, 33);
-    toshaCtx.moveTo(4, 35); toshaCtx.lineTo(14, 35);
-    toshaCtx.moveTo(34, 33); toshaCtx.lineTo(44, 32);
-    toshaCtx.moveTo(34, 35); toshaCtx.lineTo(44, 35);
-    toshaCtx.stroke();
-  }
-
-  function getContextualMessage() {
-    // Ближайшая стрелка
-    let nextFork = null;
-    for (const f of forks) {
-      if (f.startDist > state.trainDist - 5) {
-        if (!nextFork || f.startDist < nextFork.startDist) nextFork = f;
-      }
-    }
-    if (nextFork && nextFork.isTrap) {
-      const distToFork = nextFork.startDist - state.trainDist;
-      if (distToFork > 0 && distToFork < 50) {
-        const onSafe = nextFork.choice === nextFork.safeChoice;
-        if (!onSafe) return "⚠️ КРАСНЫЙ! Жми СТРЕЛКА (F) срочно!";
-        else return "🟢 Зелёный — путь свободен!";
-      }
-    }
-    if (state.gameOver) {
-      if (state.isExplosion) return "💥 Бум! Нажми R чтобы попробовать снова.";
-      return "Ой! Сход с рельсов. Нажми R.";
-    }
-    if (state.levelComplete) return "🎉 Молодец! Доехал!";
-    if (state.speed * 3.6 > 120 && Math.abs(state.lateralOffset) > 0.3) {
-      return "⚠️ Медленнее! Сход с рельсов!";
-    }
-    if (!state.levelsUnlocked) {
-      const left = Math.max(0, Math.ceil(UNLOCK_DISTANCE - state.trainDist));
-      return "Проедь " + left + "м до открытия уровней!";
-    }
-    return "Хорошо едем!";
-  }
-
-  function updateTosha() {
-    // Моргание
-    const now = performance.now();
-    if (now > toshaState.blinkTimer) {
-      toshaState.blinking = !toshaState.blinking;
-      toshaState.blinkTimer = now + (toshaState.blinking ? 180 : 2500 + Math.random() * 2000);
-      drawToshaCat(toshaState.blinking);
-    }
-
-    // Сообщение: приоритет — ручной override → туториал → контекст
-    if (now < toshaState.manualUntil && toshaState.manualMsg) {
-      setToshaText(toshaState.manualMsg);
-      return;
-    }
-
-    if (!toshaState.tutorialDone) {
-      if (toshaState.step >= TUTORIAL_STEPS.length) {
-        toshaState.tutorialDone = true;
-        try { localStorage.setItem('tosha_tutorial_done', '1'); } catch (e) {}
-      } else {
-        const s = TUTORIAL_STEPS[toshaState.step];
-        setToshaText(s.text);
-        if (s.advance()) toshaState.step++;
-        return;
-      }
-    }
-
-    setToshaText(getContextualMessage());
-  }
-
-  function showUnlockToast() {
-    const toast = document.createElement('div');
-    toast.className = 'unlock-toast';
-    toast.textContent = '🔓 УРОВНИ ОТКРЫТЫ!';
-    document.body.appendChild(toast);
-    setTimeout(() => { toast.remove(); }, 3000);
-  }
-
-  function updateLevelButton() {
-    const btn = document.getElementById('levelbtn');
-    if (!state.levelsUnlocked) {
-      btn.textContent = 'УРОВНИ 🔒';
-      btn.style.opacity = '0.65';
-    } else {
-      btn.textContent = 'УРОВНИ';
-      btn.style.opacity = '1';
-    }
-  }
-
-  /* ================== ОБНОВЛЕНИЕ ================== */
-  function update(dt) {
-    if (state.paused && !state.gameOver) return;
-    if (state.paused && state.gameOver) {
-      updateTrain(dt);
-      updateExplosionParticles(dt);
-      if (state.gameOver) state.gameOverTime += dt;
-      return;
-    }
-
-    if (trainCars[0].onRail) {
-      updateLongitudinalPhysics(dt);
-      updateLateralPhysics(dt);
-      if (trainCars[0].onRail) state.trainDist += state.speed * dt;
-      checkForkTraps();
-    } else {
-      state.speed *= Math.exp(-3 * dt);
-      if (state.speed < 0.1) state.speed = 0;
-    }
-
-    // NEW: разблокировка уровней на 100м
-    if (!state.levelsUnlocked && state.trainDist >= UNLOCK_DISTANCE) {
-      state.levelsUnlocked = true;
-      try { localStorage.setItem('tosha_levels_unlocked', '1'); } catch (e) {}
-      updateLevelButton();
-      showUnlockToast();
-      setToshaManual("🎉 Уровни открыты! Нажми УРОВНИ!", 5000);
-    }
-
-    updateTrain(dt);
-    updateExplosionParticles(dt);
-    ensurePathAhead(state.trainDist);
-    updateForks();
-    updateChunks(state.trainDist);
-
-    if (!state.levelComplete && state.trainDist >= pathEndDist && trainCars[0].onRail) {
-      state.levelComplete = true;
-      state.paused = true;
-      state.speed = 0;
-      completeLevel();
-    }
-    if (state.gameOver) {
-      state.gameOverTime += dt;
-      if (state.gameOverTime > 1.5 && !state.overlayShown) {
-        state.overlayShown = true;
-        const overlay = document.getElementById('derailOverlay');
-        document.getElementById('derailBig').textContent = state.isExplosion ? 'ВЗРЫВ!' : 'СХОД С РЕЛЬСОВ';
-        document.getElementById('derailReason').textContent = state.gameOverReason;
-        overlay.classList.add('active');
-      }
-    }
-  }
-
-  /* ================== ПРОХОЖДЕНИЕ ================== */
-  function completeLevel() {
-    const overlay = document.getElementById('levelCompleteOverlay');
-    const title = document.getElementById('lcTitle');
-    const subtitle = document.getElementById('lcSubtitle');
-    const nextBtn = document.getElementById('lcNextBtn');
-    if (state.endlessMode) {
-      title.textContent = 'БЕСКОНЕЧНЫЙ УРОВЕНЬ ' + (state.currentLevel + 1) + ' ПРОЙДЕН!';
-      subtitle.textContent = 'Следующий будет сложнее';
-      nextBtn.textContent = 'ПРОДОЛЖИТЬ';
-      nextBtn.onclick = () => {
-        overlay.classList.remove('active');
-        state.paused = false;
-        state.levelComplete = false;
-        loadLevel(state.currentLevel + 1);
-      };
-    } else if (state.currentLevel >= LEVELS.length - 1) {
-      title.textContent = 'ВСЕ 20 УРОВНЕЙ ПРОЙДЕНЫ!';
-      subtitle.textContent = 'УЛЬТРА-ДВИГАТЕЛЬ ОТКРЫТ! Рычаг до 20 позиций, до 400 км/ч.';
-      nextBtn.textContent = 'ОТКРЫТЬ УЛЬТРА';
-      nextBtn.onclick = () => {
-        state.ultraMode = true;
-        updateUltraMode();
-        overlay.classList.remove('active');
-        state.paused = false;
-        state.levelComplete = false;
-        loadLevel(0);
-      };
-    } else {
-      title.textContent = 'УРОВЕНЬ ' + (state.currentLevel + 1) + ' ПРОЙДЕН!';
-      subtitle.textContent = 'Следующий: ' + LEVELS[state.currentLevel + 1].name;
-      nextBtn.textContent = 'СЛЕДУЮЩИЙ УРОВЕНЬ';
-      nextBtn.onclick = () => {
-        overlay.classList.remove('active');
-        state.paused = false;
-        state.levelComplete = false;
-        loadLevel(state.currentLevel + 1);
-      };
-    }
-    overlay.classList.add('active');
-  }
-
-  function updateUltraMode() {
-    const badge = document.getElementById('ultraBadge');
-    if (state.ultraMode) {
-      badge.style.display = 'inline-block';
-      document.getElementById('speedlever').max = 20;
-      const ticksEl = document.getElementById('leverTicks');
-      ticksEl.innerHTML = '';
-      for (let i = 0; i <= 20; i++) {
-        const span = document.createElement('span');
-        span.textContent = i;
-        ticksEl.appendChild(span);
-      }
-    }
-  }
-
-  /* ================== РЕНДЕР ================== */
-  function render() {
-    const pos = getPathPos(state.trainDist);
-    sun.position.set(pos.x + 15, pos.y + 25, pos.z + 15);
-    sun.target.position.set(pos.x, pos.y, pos.z);
-    sun.target.updateMatrixWorld();
-    renderer.render(scene, camera);
-    if (minimapEl.classList.contains('open')) drawMinimap();
+    camera.lookAt(camTargetLook);
   }
 
   /* ================== HUD ================== */
-  const elLevelNum     = document.getElementById('levelNum');
-  const elLevelTotal   = document.getElementById('levelTotal');
-  const elLocationName = document.getElementById('locationName');
-  const elForkInd      = document.getElementById('forkIndicator');
-  const elSlopeInd     = document.getElementById('slopeIndicator');
-  const elGoalInd      = document.getElementById('goalIndicator');
-  const elPause        = document.getElementById('pausebtn');
-  const elLever        = document.getElementById('speedlever');
-  const elLeverValue   = document.getElementById('leverValue');
-  const elSpeedoNum    = document.getElementById('speedoNum');
-  const elSpeedoFill   = document.getElementById('speedoFill');
-  const elSpeedoBox    = document.getElementById('speedoValueBox');
-  const elFovValue     = document.getElementById('fovValue');
-  const elLateralM     = document.getElementById('lateralMarker');
-  const elStrip        = document.getElementById('consistStrip');
-  const stripCars      = elStrip.querySelectorAll('.car-icon');
-  const elHeader       = document.getElementById('mainHeader');
-
-  function updateConsistStrip() {
-    for (let i = 0; i < stripCars.length; i++) {
-      const detached = !trainCars[i].onRail && !trainCars[i].inDerail;
-      stripCars[i].classList.toggle('detached', detached);
-    }
-  }
-
   function updateHUD() {
-    elLevelNum.textContent = state.endlessMode ? ('∞' + (state.currentLevel + 1)) : (state.currentLevel + 1);
-    elLevelTotal.textContent = state.endlessMode ? '' : '/20';
+    document.getElementById('levelNum').textContent = state.currentLevel + 1;
     const lvl = getLevelObject(state.currentLevel);
-    elLocationName.textContent = lvl.name;
-    elHeader.textContent = "MICHAEL'S TRAINS — " + lvl.name;
-
+    document.getElementById('locationName').textContent = lvl.name;
+    document.getElementById('slopeIndicator').textContent = state.slopeDeg.toFixed(1) + '°';
     let nextFork = null;
     for (const f of forks) {
-      if (f.startDist > state.trainDist - 5) {
-        if (!nextFork || f.startDist < nextFork.startDist) nextFork = f;
-      }
+      if (f.startDist > state.trainDist && (!nextFork || f.startDist < nextFork.startDist)) nextFork = f;
     }
     if (nextFork) {
-      if (!nextFork.isTrap) {
-        elForkInd.textContent = 'РАЗВИЛКА';
-        elForkInd.style.color = '#00ffff';
-      } else {
-        const onSafe = nextFork.choice === nextFork.safeChoice;
-        elForkInd.textContent = onSafe ? '✓ БЕЗОПАСНО' : '✗ ЛОВУШКА!';
-        elForkInd.style.color = onSafe ? '#00ff00' : '#ff0000';
-      }
+      const dist = Math.round(nextFork.startDist - state.trainDist);
+      const onSafe = !nextFork.isTrap || nextFork.choice === nextFork.safeChoice;
+      document.getElementById('forkIndicator').textContent = (onSafe ? '🟢' : '🔴') + ' ' + dist + 'м';
     } else {
-      elForkInd.textContent = '—';
-      elForkInd.style.color = '';
+      document.getElementById('forkIndicator').textContent = '—';
     }
-
-    const sd = state.slopeDeg;
-    const sign = sd > 0.5 ? '↑' : (sd < -0.5 ? '↓' : '·');
-    elSlopeInd.textContent = sign + ' ' + Math.abs(sd).toFixed(1) + '°';
-
-    const distToFinish = Math.max(0, Math.round(pathEndDist - state.trainDist));
-    elGoalInd.textContent = distToFinish + ' м';
+    document.getElementById('goalIndicator').textContent = Math.max(0, Math.round(pathEndDist - state.trainDist)) + 'м';
 
     const kmh = Math.round(state.speed * 3.6);
-    elSpeedoNum.textContent = kmh;
+    document.getElementById('speedoNum').textContent = kmh;
     const maxKmh = state.ultraMode ? CFG.maxSpeedKmhUltra : CFG.maxSpeedKmh;
-    elSpeedoFill.style.width = Math.min(100, (kmh / maxKmh) * 100) + '%';
+    document.getElementById('speedoFill').style.width = Math.min(100, (kmh / maxKmh) * 100) + '%';
+    const speedBox = document.getElementById('speedoValueBox');
+    speedBox.classList.remove('warn', 'danger');
+    if (kmh > maxKmh * 0.9) speedBox.classList.add('danger');
+    else if (kmh > maxKmh * 0.75) speedBox.classList.add('warn');
 
-    const ratio = Math.abs(state.lateralOffset) / RAIL.maxFlangeGap;
-    const clampedRatio = Math.min(1, ratio);
-    elLateralM.style.left = (50 + clampedRatio * 48 * Math.sign(state.lateralOffset)) + '%';
+    const latMarker = document.getElementById('lateralMarker');
+    const latPct = 50 + (state.lateralOffset / RAIL.maxFlangeGap) * 50;
+    latMarker.style.left = Math.max(0, Math.min(100, latPct)) + '%';
+    latMarker.classList.remove('warn', 'danger');
+    if (Math.abs(state.lateralOffset) > RAIL.maxFlangeGap * 0.8) latMarker.classList.add('danger');
+    else if (Math.abs(state.lateralOffset) > RAIL.maxFlangeGap * 0.5) latMarker.classList.add('warn');
 
-    if (ratio > 0.7) {
-      elSpeedoBox.classList.add('danger'); elSpeedoBox.classList.remove('warn');
-      elLateralM.classList.add('danger'); elLateralM.classList.remove('warn');
-    } else if (ratio > 0.4) {
-      elSpeedoBox.classList.add('warn'); elSpeedoBox.classList.remove('danger');
-      elLateralM.classList.add('warn'); elLateralM.classList.remove('danger');
-    } else {
-      elSpeedoBox.classList.remove('warn', 'danger');
-      elLateralM.classList.remove('warn', 'danger');
-    }
+    document.getElementById('leverValue').textContent = Math.round(state.leverPct * 10);
+  }
+
+  /* ================== ТОША ================== */
+  let toshaLastMsg = '';
+  function toshaSay(msg) {
+    if (msg === toshaLastMsg) return;
+    toshaLastMsg = msg;
+    document.getElementById('toshaMsg').textContent = msg;
+  }
+
+  function drawToshaCat() {
+    const cv = document.getElementById('toshaCanvas');
+    const ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, 48, 48);
+    ctx.fillStyle = '#ffe14a';
+    ctx.fillRect(12, 24, 24, 16);
+    ctx.fillRect(16, 12, 16, 14);
+    ctx.fillRect(16, 8, 4, 6);
+    ctx.fillRect(28, 8, 4, 6);
+    ctx.fillStyle = '#000';
+    ctx.fillRect(20, 16, 3, 3);
+    ctx.fillRect(26, 16, 3, 3);
+    ctx.fillStyle = '#ff6666';
+    ctx.fillRect(23, 20, 2, 2);
+    ctx.strokeStyle = '#ffe14a';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(36, 36);
+    ctx.lineTo(44, 28);
+    ctx.stroke();
+  }
+
+  function updateTosha(dt) {
+    drawToshaCat();
     if (state.gameOver) {
-      elSpeedoBox.classList.remove('warn'); elSpeedoBox.classList.add('danger');
+      toshaSay(state.isExplosion ? 'Бум! Не переживай, попробуй ещё.' : 'Сход! Бывает. Нажми ЗАНОВО.');
+      return;
     }
-    elPause.textContent = state.paused ? 'ПРОДОЛЖИТЬ' : 'ПАУЗА';
-    updateConsistStrip();
+    if (state.levelComplete) {
+      toshaSay('Уровень пройден! Отличная работа!');
+      return;
+    }
+    let nextFork = null;
+    for (const f of forks) {
+      if (f.startDist > state.trainDist && (!nextFork || f.startDist < nextFork.startDist)) nextFork = f;
+    }
+    if (nextFork && nextFork.startDist - state.trainDist < 40) {
+      if (nextFork.isTrap && nextFork.choice !== nextFork.safeChoice) toshaSay('🔴 ЛОВУШКА! Нажми F!');
+      else if (nextFork.isTrap) toshaSay('Стрелка на безопасной ветке. Всё ок.');
+      else toshaSay('Впереди развилка. Нажми F если хочешь переключить.');
+    } else if (state.speed * 3.6 > 200) {
+      toshaSay('Слишком быстро! Сбавь!');
+    } else if (Math.abs(state.lateralOffset) > RAIL.maxFlangeGap * 0.5) {
+      toshaSay('Крен! Сбавь скорость!');
+    } else {
+      toshaSay('Всё под контролем. Едем.');
+    }
   }
 
-  /* ================== НАСТРОЙКИ ================== */
-  const THEMES = {
-    blue:   { primary: '#003366', primaryDark: '#001a33', accent: '#ffe14a' },
-    red:    { primary: '#660000', primaryDark: '#330000', accent: '#ffcc00' },
-    green:  { primary: '#0a4a1a', primaryDark: '#052a0d', accent: '#ffff66' },
-    purple: { primary: '#4a0066', primaryDark: '#250033', accent: '#ffccff' }
-  };
-  function applyTheme(name) {
-    const t = THEMES[name] || THEMES.blue;
-    const root = document.documentElement.style;
-    root.setProperty('--c-primary', t.primary);
-    root.setProperty('--c-primary-dark', t.primaryDark);
-    root.setProperty('--c-accent', t.accent);
+  /* ================== МИНИКАРТА ================== */
+  function renderMinimap() {
+    if (!document.getElementById('minimap').classList.contains('open')) return;
+    const cv = document.getElementById('minimapCanvas');
+    const ctx = cv.getContext('2d');
+    ctx.fillStyle = '#001a33';
+    ctx.fillRect(0, 0, 120, 120);
+    const viewRange = 200;
+    const trainPos = getPathPos(state.trainDist);
+    const toScreen = (x, z) => {
+      const dx = x - trainPos.x, dz = z - trainPos.z;
+      const cosA = Math.cos(-trainPos.angle), sinA = Math.sin(-trainPos.angle);
+      const rx = dx * cosA - dz * sinA;
+      const rz = dx * sinA + dz * cosA;
+      return { sx: 60 + rx * (60 / viewRange), sy: 100 - rz * (100 / viewRange) };
+    };
+    ctx.strokeStyle = '#88ccff';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    let started = false;
+    for (const p of pathPoints) {
+      if (p.dist < state.trainDist - 50) continue;
+      if (p.dist > state.trainDist + viewRange) break;
+      const s = toScreen(p.x, p.z);
+      if (!started) { ctx.moveTo(s.sx, s.sy); started = true; }
+      else ctx.lineTo(s.sx, s.sy);
+    }
+    ctx.stroke();
+    for (const fork of forks) {
+      if (fork.endDist < state.trainDist - 50) continue;
+      if (fork.startDist > state.trainDist + viewRange) continue;
+      ctx.strokeStyle = fork.isTrap ? '#ff4444' : '#44ff44';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      let st = false;
+      for (const p of fork.detour) {
+        if (p.dist < state.trainDist - 50) continue;
+        if (p.dist > state.trainDist + viewRange) break;
+        const s = toScreen(p.x, p.z);
+        if (!st) { ctx.moveTo(s.sx, s.sy); st = true; }
+        else ctx.lineTo(s.sx, s.sy);
+      }
+      ctx.stroke();
+      const fpos = getBranchPos(fork, fork.startDist, fork.choice);
+      const fs = toScreen(fpos.x, fpos.z);
+      ctx.fillStyle = fork.isTrap ? (fork.choice === fork.safeChoice ? '#00ff00' : '#ff0000') : '#00ffff';
+      ctx.fillRect(fs.sx - 3, fs.sy - 3, 6, 6);
+    }
+    const ts = toScreen(trainPos.x, trainPos.z);
+    ctx.fillStyle = '#ffff00';
+    ctx.fillRect(ts.sx - 3, ts.sy - 3, 6, 6);
   }
 
-  const fovSlider = document.getElementById('fovSlider');
-  function applyFov() {
-    const fov = parseInt(fovSlider.value, 10);
-    camera.fov = fov;
-    camera.updateProjectionMatrix();
-    elFovValue.textContent = fov;
+  /* ================== ПОПАПЫ ================== */
+  function showUnlockToast(text) {
+    const el = document.createElement('div');
+    el.className = 'unlock-toast';
+    el.textContent = text;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1800);
   }
-  fovSlider.addEventListener('input', applyFov);
 
-  const minimapSizeSlider = document.getElementById('minimapSizeSlider');
-  const minimapSizeValue = document.getElementById('minimapSizeValue');
-  function applyMinimapSize() {
-    const sz = parseInt(minimapSizeSlider.value, 10);
-    minimapSizeValue.textContent = sz;
-    minimapEl.style.width = sz + 'px';
-    minimapEl.style.height = sz + 'px';
-    minimapCanvas.width = sz;
-    minimapCanvas.height = sz;
-    if (minimapEl.classList.contains('open')) drawMinimap();
+  function showLevelComplete() {
+    state.paused = true;
+    const overlay = document.getElementById('levelCompleteOverlay');
+    overlay.classList.add('active');
+    const lvl = getLevelObject(state.currentLevel);
+    document.getElementById('lcTitle').textContent = 'УРОВЕНЬ ПРОЙДЕН!';
+    document.getElementById('lcSubtitle').textContent = `${lvl.name} — пройден!`;
+    const nextBtn = document.getElementById('lcNextBtn');
+    nextBtn.onclick = () => {
+      if (state.endlessMode) state.currentLevel++;
+      else state.currentLevel = Math.min(LEVELS.length - 1, state.currentLevel + 1);
+      overlay.classList.remove('active');
+      restartLevel();
+    };
   }
-  minimapSizeSlider.addEventListener('input', applyMinimapSize);
 
-  const derailCheck = document.getElementById('derailCheck');
-  derailCheck.addEventListener('change', () => { state.derailEnabled = derailCheck.checked; });
+  /* ================== ГЕНЕРАЦИЯ ФОРКОВ ================== */
+  function spawnForks(level) {
+    const forkCount = 3 + Math.floor(level.difficulty * 5);
+    let dist = 120;
+    for (let i = 0; i < forkCount; i++) {
+      if (dist > pathEndDist - 100) break;
+      const isTrap = i > 0 || rng() < 0.5;
+      createFork(dist, isTrap);
+      dist += 150 + rng() * 100;
+    }
+  }
 
-  /* ================== ЗАГРУЗКА УРОВНЯ ================== */
-  function loadLevel(idx) {
-    state.currentLevel = idx;
-    const level = getLevelObject(idx);
-
+  /* ================== РЕСТАРТ ================== */
+  function restartLevel() {
     state.trainDist = 0;
     state.speed = 0;
     state.leverPct = CFG.startLever / 10;
     state.paused = false;
     state.gameOver = false;
-    state.gameOverTime = 0;
-    state.overlayShown = false;
-    state.isExplosion = false;
+    state.levelComplete = false;
     state.lateralOffset = 0;
     state.lateralVel = 0;
-    state.levelComplete = false;
+    state.overlayShown = false;
+    state.slopeDeg = 0;
+    _forkTrapFired.clear();
+    document.getElementById('derailOverlay').classList.remove('active');
+    document.getElementById('levelCompleteOverlay').classList.remove('active');
+    document.getElementById('pausebtn').textContent = 'ПАУЗА';
+    document.getElementById('speedlever').value = CFG.startLever;
+    document.getElementById('leverValue').textContent = CFG.startLever;
+    cameraInitialized = false;
 
-    clearStructures();
     clearHitboxes();
-
-    for (const [c, chunk] of chunks) {
-      chunkGroup.remove(chunk.group);
-      chunk.group.traverse(o => { if (o.geometry) o.geometry.dispose(); });
-    }
-    chunks.clear();
-    while (forkVisualGroup.children.length > 0) {
-      forkVisualGroup.remove(forkVisualGroup.children[0]);
+    clearStructures();
+    for (const f of forks) {
+      if (f.switchMesh) forkVisualGroup.remove(f.switchMesh);
     }
     forks.length = 0;
-
-    for (let i = explosionParticles.length - 1; i >= 0; i--) {
-      const p = explosionParticles[i];
+    for (const [c, chunk] of chunks) chunkGroup.remove(chunk.group);
+    chunks.clear();
+    for (const p of explosionParticles) {
       scene.remove(p.mesh);
       p.mesh.geometry.dispose();
-      p.mesh.material.dispose();
     }
     explosionParticles.length = 0;
 
-    for (const car of trainCars) {
-      car.onRail = true; car.inDerail = false;
-      car.vel.set(0, 0, 0); car.angVel.set(0, 0, 0);
-      car.settled = false;
-      car.mesh.position.set(0, 0, 0);
-      car.mesh.quaternion.identity();
-    }
-    document.getElementById('derailOverlay').classList.remove('active');
-    document.getElementById('levelCompleteOverlay').classList.remove('active');
-    document.getElementById('explosionFlash').style.opacity = '0';
-
-    initPath(level);
-
-    const difficulty = level.difficulty;
-    const numForks = Math.min(20, 4 + Math.floor(difficulty * 12));
-    const trapChance = 0.4 + difficulty * 0.5;
-    const forkSpacing = Math.max(45, 90 - difficulty * 35);
-    for (let i = 0; i < numForks; i++) {
-      const dist = 85 + i * forkSpacing;
-      if (dist < pathEndDist - 60) {
-        const isTrap = rng() < trapChance;
-        createFork(dist, isTrap);
-      }
-    }
-
+    const lvl = getLevelObject(state.currentLevel);
+    initPath(lvl);
     buildGround();
-    buildStructures(level);
+    spawnForks(lvl);
+    buildStructures(lvl);
     updateChunks(0);
-    snapCamera();
-    elLever.value = state.ultraMode ? Math.round(state.leverPct * 20) : CFG.startLever;
-    applyLever();
-    updateHUD();
-    updateConsistStrip();
-    minimapEl.classList.add('open');
-    drawMinimap();
+
+    for (const car of trainCars) {
+      car.onRail = true;
+      car.inDerail = false;
+      car.settled = false;
+      car.vel.set(0, 0, 0);
+      car.angVel.set(0, 0, 0);
+      positionCarOnRail(car);
+    }
+    rebuildConsistUI();
+    toshaLastMsg = '';
+    toshaSay('Поехали! Держись за рычаг, я подскажу.');
   }
 
-  /* ================== ВВОД ================== */
-  function applyLever() {
-    const max = state.ultraMode ? 20 : 10;
-    const notch = parseInt(elLever.value, 10);
-    state.leverPct = notch / max;
-    elLeverValue.textContent = notch;
+  function rebuildConsistUI() {
+    document.querySelectorAll('.car-icon').forEach(icon => icon.classList.remove('detached'));
   }
-  function togglePause() {
-    if (state.gameOver) return;
-    state.paused = !state.paused;
-    updateHUD();
-  }
-  function restart() { loadLevel(state.currentLevel); }
 
-  elLever.addEventListener('input', applyLever);
-  elPause.addEventListener('click', togglePause);
-  document.getElementById('restartbtn').addEventListener('click', restart);
-  document.getElementById('forkbtn').addEventListener('click', toggleNextFork);
-
-  /* ================== МЕНЮ УРОВНЕЙ ================== */
-  const levelMenuModal = document.getElementById('levelMenuModal');
-  const levelGrid = document.getElementById('levelGrid');
-
-  function buildLevelMenu() {
-    levelGrid.innerHTML = '';
-    for (let i = 0; i < LEVELS.length; i++) {
-      const lvl = LEVELS[i];
+  /* ================== UI ================== */
+  function openLevelMenu() {
+    const grid = document.getElementById('levelGrid');
+    grid.innerHTML = '';
+    LEVELS.forEach((lvl, i) => {
       const btn = document.createElement('button');
-      btn.className = 'level-btn';
-      if (i === state.currentLevel && !state.endlessMode) btn.classList.add('current');
-      btn.innerHTML = '<span class="lvl-num">' + lvl.num + '</span><span class="lvl-name">' + lvl.name + '</span>';
+      btn.className = 'level-btn' + (i === state.currentLevel ? ' current' : '');
+      btn.innerHTML = `<span class="lvl-num">${lvl.num}</span><span class="lvl-name">${lvl.name}</span>`;
       btn.addEventListener('click', () => {
+        state.currentLevel = i;
         state.endlessMode = false;
-        loadLevel(i);
-        levelMenuModal.classList.remove('open');
+        closeLevelMenu();
+        restartLevel();
       });
-      levelGrid.appendChild(btn);
-    }
-  }
-
-  document.getElementById('levelbtn').addEventListener('click', () => {
-    // NEW: блокировка уровней до 100м
-    if (!state.levelsUnlocked) {
-      const left = Math.max(0, Math.ceil(UNLOCK_DISTANCE - state.trainDist));
-      setToshaManual("Сначала проедь " + left + "м в бесконечном режиме — и уровни откроются!", 3500);
-      return;
-    }
-    buildLevelMenu();
-    levelMenuModal.classList.add('open');
-  });
-  document.getElementById('levelMenuClose').addEventListener('click', () => {
-    levelMenuModal.classList.remove('open');
-  });
-  levelMenuModal.addEventListener('click', (e) => {
-    if (e.target === levelMenuModal) levelMenuModal.classList.remove('open');
-  });
-
-  document.getElementById('endlessBtn').addEventListener('click', () => {
-    state.endlessMode = true;
-    levelMenuModal.classList.remove('open');
-    loadLevel(0);
-  });
-
-  elStrip.addEventListener('click', (e) => {
-    const carEl = e.target.closest('.car-icon');
-    if (!carEl) return;
-    const index = parseInt(carEl.dataset.car, 10);
-    uncoupleFrom(index);
-  });
-
-  const settingsPanel = document.getElementById('settingsPanel');
-  document.getElementById('settingsbtn').addEventListener('click', () => {
-    settingsPanel.classList.toggle('open');
-  });
-
-  const themeBtns = document.querySelectorAll('.theme-btn');
-  themeBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      applyTheme(btn.dataset.theme);
-      themeBtns.forEach(b => b.classList.toggle('active', b === btn));
+      grid.appendChild(btn);
     });
-  });
-
-  document.getElementById('mwsBtn').addEventListener('click', () => {
-    window.open('https://mcmikemine.github.io', '_blank', 'noopener,noreferrer');
-  });
-
-  const minimapClose = document.getElementById('minimapClose');
-  minimapClose.addEventListener('click', (e) => {
-    e.stopPropagation();
-    minimapEl.classList.remove('open');
-  });
-
-  window.addEventListener('keydown', (e) => {
-    if (e.key === ' ') {
-      e.preventDefault();
-      togglePause();
-    } else if (e.key === 'r' || e.key === 'R' || e.key === 'к' || e.key === 'К') {
-      restart();
-    } else if (e.key === 'm' || e.key === 'M' || e.key === 'ь' || e.key === 'Ь') {
-      minimapEl.classList.toggle('open');
-      if (minimapEl.classList.contains('open')) drawMinimap();
-    } else if (e.key === 'Escape') {
-      levelMenuModal.classList.remove('open');
-    } else if (e.key === 'f' || e.key === 'F' || e.key === 'а' || e.key === 'А') {
-      toggleNextFork();
-    }
-  });
-
-  /* ================== ЗАПУСК ================== */
-  let lastTs = 0;
-  function loop(ts) {
-    requestAnimationFrame(loop);
-    const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0);
-    lastTs = ts;
-    update(dt);
-    updateCamera(dt);
-    render();
-    updateHUD();
-    updateTosha();
+    document.getElementById('levelMenuModal').classList.add('open');
   }
 
-  // Восстановить состояние unlock
-  try {
-    state.levelsUnlocked = localStorage.getItem('tosha_levels_unlocked') === '1';
-  } catch (e) { state.levelsUnlocked = false; }
+  function closeLevelMenu() {
+    document.getElementById('levelMenuModal').classList.remove('open');
+  }
 
-  buildTrain();
-  applyFov();
-  applyMinimapSize();
-  updateLevelButton();
+  function setupUI() {
+    document.getElementById('pausebtn').addEventListener('click', () => {
+      if (state.gameOver || state.levelComplete) return;
+      state.paused = !state.paused;
+      document.getElementById('pausebtn').textContent = state.paused ? 'ПРОДОЛЖИТЬ' : 'ПАУЗА';
+    });
+    document.getElementById('restartbtn').addEventListener('click', restartLevel);
+    document.getElementById('forkbtn').addEventListener('click', toggleNextFork);
+    document.getElementById('levelbtn').addEventListener('click', () => {
+      if (!state.levelsUnlocked) {
+        showUnlockToast('ПРОЕДЬ 100м ЧТОБЫ ОТКРЫТЬ УРОВНИ');
+        return;
+      }
+      openLevelMenu();
+    });
+    document.getElementById('settingsbtn').addEventListener('click', () => {
+      document.getElementById('settingsPanel').classList.toggle('open');
+    });
+    document.getElementById('minimapClose').addEventListener('click', () => {
+      document.getElementById('minimap').classList.remove('open');
+    });
+    document.getElementById('levelMenuClose').addEventListener('click', closeLevelMenu);
+    document.getElementById('endlessBtn').addEventListener('click', () => {
+      state.endlessMode = true;
+      state.currentLevel = 0;
+      closeLevelMenu();
+      restartLevel();
+    });
+    document.getElementById('speedlever').addEventListener('input', (e) => {
+      state.leverPct = parseInt(e.target.value) / 10;
+    });
+    document.getElementById('fovSlider').addEventListener('input', (e) => {
+      const v = parseInt(e.target.value);
+      document.getElementById('fovValue').textContent = v;
+      camera.fov = v;
+      camera.updateProjectionMatrix();
+    });
+    document.getElementById('minimapSizeSlider').addEventListener('input', (e) => {
+      const v = parseInt(e.target.value);
+      document.getElementById('minimapSizeValue').textContent = v;
+      const mm = document.getElementById('minimap');
+      mm.style.width = v + 'px';
+      mm.style.height = v + 'px';
+    });
+    document.querySelectorAll('.theme-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const theme = btn.dataset.theme;
+        const root = document.documentElement;
+        const map = {
+          blue:   { p: '#003366', d: '#001a33' },
+          red:    { p: '#660000', d: '#330000' },
+          green:  { p: '#005500', d: '#002a00' },
+          purple: { p: '#440066', d: '#220033' }
+        };
+        if (map[theme]) {
+          root.style.setProperty('--c-primary', map[theme].p);
+          root.style.setProperty('--c-primary-dark', map[theme].d);
+        }
+      });
+    });
+    document.getElementById('derailCheck').addEventListener('change', (e) => {
+      state.derailEnabled = e.target.checked;
+    });
+    // Detach cars
+    document.querySelectorAll('.car-icon').forEach(icon => {
+      icon.addEventListener('click', () => {
+        if (state.gameOver || state.paused) return;
+        if (icon.classList.contains('detached')) return;
+        const idx = parseInt(icon.dataset.car);
+        for (let i = idx; i < trainCars.length; i++) {
+          const car = trainCars[i];
+          if (car.onRail) {
+            car.onRail = false;
+            car.inDerail = true;
+            car.settled = false;
+            const pos = getPathPos(state.trainDist - i * CAR.L);
+            car.vel.set(Math.sin(pos.angle) * state.speed * 0.5, 1, Math.cos(pos.angle) * state.speed * 0.5);
+            car.angVel.set((Math.random() - 0.5) * 1, (Math.random() - 0.5) * 1, (Math.random() - 0.5) * 1);
+          }
+        }
+        for (let i = idx; i < 5; i++) {
+          document.querySelector(`.car-icon[data-car="${i}"]`).classList.add('detached');
+        }
+      });
+    });
+    document.getElementById('mwsBtn').addEventListener('click', () => {
+      showUnlockToast('MWS v1.0');
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'f' || e.key === 'F' || e.key === 'а' || e.key === 'А') toggleNextFork();
+      else if (e.key === 'm' || e.key === 'M' || e.key === 'ь' || e.key === 'Ь') {
+        document.getElementById('minimap').classList.toggle('open');
+      } else if (e.key === 'r' || e.key === 'R' || e.key === 'к' || e.key === 'К') {
+        restartLevel();
+      }
+    });
+  }
 
-  // NEW: сначала только бесконечный режим
-  state.endlessMode = true;
-  loadLevel(0);
+  /* ================== ИГРОВОЙ ЦИКЛ ================== */
+  let lastTime = performance.now();
 
-  drawToshaCat(false);
-  updateTosha();
+  function animate() {
+    requestAnimationFrame(animate);
+    const now = performance.now();
+    let dt = (now - lastTime) / 1000;
+    lastTime = now;
+    if (dt > 0.1) dt = 0.1;
+    if (dt <= 0) dt = 0.016;
 
-  requestAnimationFrame(loop);
+    if (!state.paused && !state.gameOver && !state.levelComplete) {
+      updateLongitudinalPhysics(dt);
+      updateLateralPhysics(dt);
+      checkForkTraps();
+      state.trainDist += state.speed * dt;
+      ensurePathAhead(state.trainDist);
+      updateChunks(state.trainDist);
+      for (const car of trainCars) {
+        if (car.onRail) positionCarOnRail(car);
+      }
+      checkStructureCollisions();
+      if (!state.levelsUnlocked && state.trainDist >= UNLOCK_DISTANCE) {
+        state.levelsUnlocked = true;
+        showUnlockToast('УРОВНИ ОТКРЫТЫ');
+        document.getElementById('levelbtn').textContent = 'УРОВНИ';
+      }
+      if (state.trainDist >= pathEndDist && !state.levelComplete) {
+        state.levelComplete = true;
+        showLevelComplete();
+      }
+      // Физика отцепленных вагонов
+      let anyOff = false;
+      for (const car of trainCars) {
+        if (!car.onRail && !car.settled) {
+          integrateCar(car, dt);
+          applyTerrainConstraint(car, dt);
+          anyOff = true;
+        }
+      }
+      if (anyOff) {
+        solveAllCouplers(dt);
+        resolveCarCollisions();
+      }
+    } else if (state.gameOver) {
+      // Физика обломков
+      for (const car of trainCars) {
+        if (!car.onRail && !car.settled) {
+          integrateCar(car, dt);
+          applyTerrainConstraint(car, dt);
+        }
+      }
+      solveAllCouplers(dt);
+      resolveCarCollisions();
+      // Если все обломки успокоились
+      let allSettled = true;
+      for (const car of trainCars) {
+        if (!car.settled) { allSettled = false; break; }
+      }
+      if (allSettled) { /* ничего */ }
+    }
+
+    updateParticles(dt);
+    updateCamera(dt);
+    updateHUD();
+    renderMinimap();
+    updateTosha(dt);
+    updateForks();
+    renderer.render(scene, camera);
+  }
+
+  /* ================== ИНИТ ================== */
+  function init() {
+    buildTrain();
+    setupUI();
+    restartLevel();
+    animate();
+  }
+
+  init();
+
 })();
 </script>
 </body>
